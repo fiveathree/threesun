@@ -5,7 +5,7 @@ img{max-width:100%}
 :root{
   --bg:#F2F0EE; --surface:#FBFAF8; --ink:#25222A; --muted:#6B6570; --line:#DDD8D6;
   --accent:#5E4A7A; --accent-soft:#E9E3F0;
-  --wood:#3F7A55; --fire:#B3432F; --earth:#A2762A; --metal:#7D7F86; --water:#2D5578;
+  --wood:#366C4A; --fire:#A83C29; --earth:#80591A; --metal:#5C5E66; --water:#2D5578;
   --wood-bg:#E4EFE7; --fire-bg:#F5E3DF; --earth-bg:#F3EAD8; --metal-bg:#EAEBED; --water-bg:#E0E8F0;
   --display:"Noto Serif TC","Songti TC","PMingLiU",serif;
   --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
@@ -481,3 +481,17 @@ p>.info-wrap{margin-left:8px;vertical-align:middle}
 .ov-item i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .nm-chars .info-wrap{align-self:center;margin-left:6px}
 .row>.info-wrap,.tq>.info-wrap{align-self:center}
+
+/* 示範／你嘅資料、分頁列、觸控大細 */
+.who{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;margin:0;padding:12px 16px 0;font-size:13px;color:var(--muted)}
+.who b{font-weight:500;color:var(--ink);background:var(--line);border-radius:4px;padding:1px 8px}
+.who.demo b{background:var(--accent);color:var(--bg)}
+.linkbtn{background:none;border:0;color:var(--accent);text-decoration:underline;font-size:13px;cursor:pointer;padding:10px 12px}
+.tabs{position:relative}
+.tabs[data-more="r"]{mask-image:linear-gradient(90deg,#000 calc(100% - 52px),transparent)}
+.tabs[data-more="l"]{mask-image:linear-gradient(270deg,#000 calc(100% - 52px),transparent)}
+.tabs[data-more="lr"]{mask-image:linear-gradient(90deg,transparent,#000 52px calc(100% - 52px),transparent)}
+@media (min-width:761px){.tabs{flex-wrap:wrap}}
+.info{width:24px;height:24px;position:relative}
+.info::after{content:"";position:absolute;inset:-11px}
+@media (max-width:760px),(pointer:coarse){.grp,.chip,.lang button{min-height:40px}}

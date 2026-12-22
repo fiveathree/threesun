@@ -110,10 +110,10 @@ const block = (el, html) => `<div class="el-${el} stack">${html}</div>`;
 const fact = (k, v, cls = '') => `<div class="fact"><small>${k}</small><b class="${cls}">${v}</b></div>`;
 
 /* ---------- state ---------- */
-let profile = null, pickEl = null, fType = 'all', fEl = 'all', tab = 'bazi', tarotDraw = null, curCell = CELLS[4], openId = null;
+let profile = null, pickEl = null, fType = 'all', fEl = 'all', tab = 'overview', grp = 'start', tarotDraw = null, curCell = CELLS[4], openId = null;
 let nameIn = { sur: '林', given: '雅琪' }, palmAns = { hand: 2, finger: 2, face: 2 };
 let alPick = '嫁娶', alY = null, alM = null;
-const GROUPS = { fate: ['bazi','overview','ziwei','life','name','nine','stone'], stars: ['astro','zone48','sx','xiu','qizheng','vedic','maya'], persona: ['blood','mbti','ennea','hd','match'], div: ['tarot','rune','iching','meihua','yarrow','turtle','qian','petal'], shu: ['qimen','liuren','xlr'], fs: ['kua','xuankong','almanac','today'], phys: ['palm'] };
+const GROUPS = { start: ['overview','bazi','astro','tarot','match'], fate: ['bazi','ziwei','life','name','nine','stone'], stars: ['astro','zone48','sx','xiu','qizheng','vedic','maya'], persona: ['blood','mbti','ennea','hd','match'], div: ['tarot','rune','iching','meihua','yarrow','turtle','qian','petal'], shu: ['qimen','liuren','xlr'], fs: ['kua','xuankong','almanac','today'], phys: ['palm'] };
 const groupOf = k => Object.keys(GROUPS).find(g => GROUPS[g].includes(k));
 
 function readProfile() {
@@ -122,7 +122,7 @@ function readProfile() {
   const noTime = $('bnotime').checked, tv = $('btime').value;
   let hh = null, mm = null;
   if (!noTime && tv) { [hh, mm] = tv.split(':').map(Number); }
-  return { y, m, d, hh, mm, gender: $('bgender').value, place: PLACES.find(p => p.id === $('bplace').value) || PLACES[0], name: $('bname').value.trim() };
+  return { y, m, d, hh, mm, gender: $('bgender').value, place: PLACES.find(p => p.id === $('bplace').value) || PLACES[0], name: esc($('bname').value.trim()) };   // escaped here because every reading puts it straight into HTML
 }
 
 /* ---------- current solar year (starts on 立春) ---------- */
@@ -172,12 +172,26 @@ function applyStatic() {
   document.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { fType = b.dataset.type; document.querySelectorAll('[data-type]').forEach(x => x.setAttribute('aria-pressed', x === b)); renderGrid(); });
   document.querySelectorAll('[data-el]').forEach(b => b.onclick = () => setEl(b.dataset.el));
 }
-function renderTabs() {
-  const g = groupOf(tab);
-  $('groups').innerHTML = Object.keys(GROUPS).map(k => `<button type="button" class="grp" data-grp="${k}" aria-pressed="${k === g}">${t('groups')[k]}</button>`).join('');
-  $('tabs').innerHTML = GROUPS[g].map(k => `<button class="tab" role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${tab === k}" aria-controls="pane">${t('tabs')[k]}</button>`).join('');
-  document.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { tab = GROUPS[b.dataset.grp][0]; renderTabs(); renderPane(); });
-  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderTabs(); renderPane(); });
+/* tapped: the reader touched a tab, so the strip must not move under the finger. */
+function renderTabs(tapped) {
+  if (!GROUPS[grp].includes(tab)) grp = groupOf(tab);
+  const f = document.activeElement && document.activeElement.dataset || {}, refocus = f.tab ? `#tab-${tab}` : f.grp ? `[data-grp="${grp}"]` : null;
+  $('groups').innerHTML = Object.keys(GROUPS).map(k => `<button type="button" class="grp" data-grp="${k}" aria-pressed="${k === grp}">${t('groups')[k]}</button>`).join('');
+  $('tabs').innerHTML = GROUPS[grp].map(k => `<button class="tab" role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${tab === k}" tabindex="${tab === k ? 0 : -1}" aria-controls="pane">${t('tabs')[k]}</button>`).join('');
+  document.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { grp = b.dataset.grp; tab = GROUPS[grp][0]; renderTabs(); renderPane(); });
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderTabs(true); renderPane(); });
+  if (refocus) document.querySelector(refocus).focus({ preventScroll: true });
+  if (!tapped) {
+    const s = $('tabs'), a = $('tab-' + tab), peek = 48;
+    if (a.offsetLeft < s.scrollLeft) s.scrollLeft = a.offsetLeft - peek;
+    else if (a.offsetLeft + a.offsetWidth > s.scrollLeft + s.clientWidth) s.scrollLeft = a.offsetLeft + a.offsetWidth - s.clientWidth + peek;
+  }
+  markTabOverflow();
+}
+/* Fades the edge of the strip that still hides tabs. */
+function markTabOverflow() {
+  const s = $('tabs');
+  s.setAttribute('data-more', (s.scrollLeft > 2 ? 'l' : '') + (s.scrollLeft + s.clientWidth < s.scrollWidth - 2 ? 'r' : ''));
 }
 
 /* ---------- 八字 ---------- */
@@ -489,7 +503,7 @@ const OV_KEYS = ['ziwei','life','nine','stone','astro','xiu','qizheng','vedic','
 function paneOverview(c) {
   const P = paneMap(c), got = [], nm = t('elName');
   OV_KEYS.forEach(k => {
-    if (k === 'mbti' && ans16.some(a => a == null) || k === 'ennea' && !enPick.length || k === 'qizheng' && profile.hh == null) return;
+    if (k === 'mbti' && ans16.some(a => a == null) || k === 'ennea' && !enPick.length || k === 'blood' && !bdPicked || k === 'qizheng' && profile.hh == null) return;
     lastEl = null; P[k]();
     if (lastEl) got.push([k, lastEl]);
   });
@@ -512,6 +526,8 @@ function renderPane() {
   const pane = $('pane');
   pane.className = 'tabpane el-' + pickEl;
   pane.setAttribute('aria-labelledby', 'tab-' + tab);
+  const f = document.activeElement, inPane = f && f.closest && f.closest('#pane');
+  const refocus = inPane && (f.id ? '#' + f.id : Object.entries(f.dataset).map(([k, v]) => `[data-${k}="${v}"]`).join(''));
   const P = paneMap(c);
   try { pane.innerHTML = P[tab](); } catch (err) { pane.innerHTML = `<p class="warn">${esc(err.message)}</p>`; console.error(err); }
   wireOpen(pane);
@@ -527,6 +543,7 @@ function renderPane() {
   wireTips(pane);
   pane.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => { tab = b.dataset.goto; renderTabs(); renderPane(); });
   if (tab === 'xuankong') showCell(curCell);
+  const again = refocus && pane.querySelector(refocus); if (again) again.focus({ preventScroll: true });
   pane.querySelectorAll('[data-pm]').forEach(s => s.onchange = () => { palmAns[s.dataset.pm] = +s.value; renderPane(); });
 }
 
@@ -545,10 +562,21 @@ function renderGrid() {
 
 /* ---------- product page ---------- */
 const overlay = $('overlay'), pp = $('passport');
-let lastFocus = null;
-function openPassport(id) {
+let lastFocus = null, pushed = false;
+/* Each product has its own address (#CR-B09), used by its QR card and by the phone's Back button. */
+function openPassport(id) { lastFocus = document.activeElement; pushed = true; location.hash = 'CR-' + id; }
+function closePassport() {
+  if (pushed) history.back();
+  else { history.replaceState(null, '', location.pathname + location.search); syncProduct(); }
+}
+function syncProduct() {
+  const id = (location.hash.match(/^#CR-(\w+)$/) || [])[1];
+  if (byId(id)) return showPassport(id);
+  if (overlay.hidden) return;
+  overlay.hidden = true; openId = null; pushed = false; if (lastFocus) lastFocus.focus();
+}
+function showPassport(id) {
   const p = byId(id), x = L(p), inf = info(p.el), dl = t('dl');
-  if (overlay.hidden) lastFocus = document.activeElement;
   openId = id;
   pp.className = 'passport el-' + p.el;
   pp.innerHTML = `<div class="pic">${drawProduct(p)}</div>
@@ -576,7 +604,6 @@ function openPassport(id) {
     try { navigator.clipboard.writeText(msg).then(() => tt.textContent = t('copied')).catch(() => tt.textContent = msg); } catch (e) { tt.textContent = msg; }
   };
 }
-function closePassport() { overlay.hidden = true; openId = null; if (lastFocus) lastFocus.focus(); }
 overlay.addEventListener('click', e => { if (e.target === overlay) closePassport(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !overlay.hidden) closePassport(); });
 
@@ -624,23 +651,59 @@ function showCell(c) {
   renderLuoshu();
 }
 
+/* ---------- birth details, kept only in this browser ---------- */
+const BIRTH_IDS = ['bdate', 'btime', 'bgender', 'bplace', 'bname'];
+let ownBirth = false;
+function restoreBirth() {
+  const s = loadJSON('wx-birth', null);
+  if (!s || !/^\d{4}-\d\d-\d\d$/.test(s.bdate)) return;
+  BIRTH_IDS.forEach(id => { if (typeof s[id] === 'string') $(id).value = s[id]; });
+  $('bnotime').checked = $('btime').disabled = !!s.notime;
+  ownBirth = true;
+}
+function renderWho() {
+  const p = profile, d = isEn() ? `${p.d} ${t('stM')(p.m)} ${p.y}` : `${p.y}年${p.m}月${p.d}日`;
+  const bits = [d, p.hh == null ? t('whoNoTime') : `${pad(p.hh)}:${pad(p.mm)}`, t(p.gender === 'm' ? 'male' : 'female'), isEn() ? p.place.en : p.place.zh];
+  $('who').innerHTML = `<b>${t(ownBirth ? 'whoOwn' : 'whoDemo')}</b><span>${bits.join(isEn() ? ' · ' : '・')}</span>`;
+  $('who').className = ownBirth ? 'who' : 'who demo';
+  $('clearBirth').hidden = !ownBirth;
+}
+
 /* ---------- boot ---------- */
-function refresh() { profile = readProfile() || profile; renderPane(); renderGrid(); }
+function refresh() { profile = readProfile() || profile; renderWho(); renderPane(); renderGrid(); }
 $('birthForm').addEventListener('submit', e => {
-  e.preventDefault(); refresh();
+  e.preventDefault();
+  saveJSON('wx-birth', { ...Object.fromEntries(BIRTH_IDS.map(id => [id, $(id).value])), notime: $('bnotime').checked });
+  ownBirth = true; stView = bdView = z48View = null;   // these hold a type the reader browsed to, not their own
+  refresh();
   if (matchMedia('(max-width:760px)').matches) $('groups').scrollIntoView({ behavior: 'smooth' });   // results sit below the form on phones
+});
+$('clearBirth').addEventListener('click', () => {
+  try { localStorage.removeItem('wx-birth'); } catch (e) {}
+  ownBirth = false; stView = bdView = z48View = null; $('birthForm').reset(); $('btime').disabled = false; refresh();
 });
 $('bnotime').addEventListener('change', () => { $('btime').disabled = $('bnotime').checked; });
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
   lang = b.dataset.lang; try { localStorage.setItem('wx-lang', lang); } catch (e) {}
-  applyStatic(); refresh(); if (openId) openPassport(openId);
+  applyStatic(); refresh(); if (openId) showPassport(openId);
 });
 applyYear();
 $('bdate').max = todayISO();
 applyStatic();
+restoreBirth();
 profile = readProfile();
+renderWho();
 drawTarot(); oracleInit();
 renderPane();
 curCell = CELLS.find(c => c.el === pickEl) || CELLS[4];
 renderGrid();
 $('navPlace').addEventListener('click', e => { e.preventDefault(); openXuankong(); });
+$('tabs').addEventListener('keydown', e => {
+  const L = GROUPS[grp], i = L.indexOf(tab), to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: L.length - 1 }[e.key];
+  if (to == null) return;
+  e.preventDefault(); tab = L[mod(to, L.length)]; renderTabs(); renderPane();
+});
+$('tabs').addEventListener('scroll', markTabOverflow);
+addEventListener('resize', markTabOverflow);
+addEventListener('hashchange', syncProduct);
+syncProduct();

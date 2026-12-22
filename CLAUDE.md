@@ -54,8 +54,9 @@ tests/rules.js        轉年同配水晶規則測試
 ## 點樣運作
 
 - **語言**：`T.zh` / `T.en`，用 `t('key')` 攞。有啲係函數（例如 `t('verdict')(...)`）。加新文字要中英兩邊都加。`#en` hash 打開英文版；揀過嘅語言存 `localStorage`（`wx-lang`）。
-- **分頁**：`GROUPS`（app.js）定義七大類同細項：
-  - 命理 `bazi overview ziwei life name nine stone`
+- **分頁**：`GROUPS`（app.js）定義「推介」加七大類。同一分頁可以喺「推介」同原本類別都出現，`grp` 記住而家喺邊組。
+  - 推介 `overview bazi astro tarot match`（開站見到嘅第一組，保持 4 至 5 個）
+  - 命理 `bazi ziwei life name nine stone`
   - 星象 `astro zone48 sx xiu qizheng vedic maya`
   - 性格・配對 `blood mbti ennea hd match`
   - 占卜 `tarot rune iching meihua yarrow turtle qian petal`
@@ -63,6 +64,10 @@ tests/rules.js        轉年同配水晶規則測試
   - 風水 `kua xuankong almanac today`
   - 相學 `palm`
 - **加新分頁**：寫 `paneXxx()` 回傳 HTML string → 加入 `renderPane()` 嘅 `P` map（或者 `oracles.js` 嘅 `ORACLE_PANES`）→ 要綁事件就加 `ORACLE_WIRE[key] = pane => {...}` → `T.zh.tabs` / `T.en.tabs` 加名 → 加入 `GROUPS`。
+- **出生資料**：撳「開始推算」先存入 `localStorage` `wx-birth`，只喺用家瀏覽器。`#who` 一行標明「示範」定「你嘅資料」。換資料要清走 `stView`、`bdView`、`z48View`；加新嘅「瀏覽緊邊格」狀態要一齊加入去。
+- **貨品網址**：`#CR-B09` 直接打開貨品頁，QR 卡就用呢個網址。開關貨品頁一律改網址，由 `syncProduct()` 顯示。
+- **稱呼**喺 `readProfile()` 已經 `esc()`，其他地方唔好再 esc。
+- **index.html 有預填中文**，令頁面喺 script 載入前都睇到。改 `data-t` 文字要同步改 index.html，`tests/rules.js` 會檢查。
 - 每次 render 都係成個 pane `innerHTML` 重寫，事件喺 `renderPane()` 尾重新綁。動畫做法：喺現有 DOM 做完動畫，再更新 state 同 `renderPane()` 出靜態結果。
 - **配水晶（統一規則，唔好再自己揀貨）**：每個結果以 `crystalsFor(結果五行)` 收尾，固定 3 件：結果五行手鏈 + 補八字最弱五行（`pickEl`；一樣就用生佢嘅五行）手鏈 + 結果五行擺件。同一五行有幾款時，按出生日期揀，所以同一個人每個分頁見到嘅款一致，而所有貨都有機會出。結果本身係某件貨（誕生石、塔羅、符文）就傳第二個參數，會頂替同類型嗰格。唔好直接 call `recList`。
 - **五行總覽**（`overview`）：主結論只睇八字：最旺、最弱，建議補最弱。其他學說（`OV_KEYS`）嘅五行只係性格象徵，分開列票數，**唔好再撈埋一齊做「主要五行」**，否則會講「你屬水」但八字得 0 個水。生肖（流年化解用）、抽牌、未答完問卷唔計。
@@ -92,7 +97,7 @@ tests/rules.js        轉年同配水晶規則測試
 - **能量類型**（`hd`）：人類圖概念。13 個天體（日、地、月、南北交點、水至冥王星）喺出生時同太陽倒退 88° 時（`SearchSunLongitude`）嘅位置對應 64 閘門（閘門 41 由黃經 302° 起，`HD_WHEEL`），36 條通道決定中心定義，再判斷類型、權威、人生角色。交點用平交點，未同官方軟件核對。唔好用「Human Design」做分頁名。
 - **48星區**（`zone48`）：每個星座分 I、II、III 加 12 個交界，日期分段跟流行嘅 48 期生日占星（出自《The Secret Language of Birthdays》，1994）。網上流傳嘅中文版性格解說、每週名稱（例如「權威的一週」）同好情侶名單係譯自嗰本書，**唔好照抄**；本站名稱同解說按傳統十度分區原理自寫（I 本星座，II、III 帶同元素另外兩個星座，交界係兩星座混合）。最夾 = 同元素星座同一段 + 對面星座同一段。已核對 3/18 雙魚 III、3/19 交界、1/1–1/2 山羊 I、6/2 雙子 I、11/11 天蠍 II、2/29 雙魚 I，一年 366 日剛好分到 48 區。冇加入五行總覽，因為太陽星座已經喺星盤同 48型人格計咗兩次。
 - **英文格仔斷字**：`softWrap()`（blood.js）喺長英文字每 5 個字母加 `&shy;`，因為部分瀏覽器冇英文斷字字典，手機窄格會亂斷字。
-- **48型人格**（星象分頁 `blood`）：12 星座 × 4 血型。星座用 `sunSign()`，血型喺分頁入面揀（存 `localStorage` `wx-blood`），下面有 48 格一覽可以撳去睇其他類型。類型名同解說全部本站原創；血型性格冇科學根據，說明放喺 ⓘ 彈窗（hover 或撳開，唔使 scroll，會自動貼返入畫面）。配水晶 = 星座 `rec` + `BLOOD_INFO[血型].rec`。
+- **48型人格**（星象分頁 `blood`）：12 星座 × 4 血型。星座用 `sunSign()`，血型喺分頁入面揀（存 `localStorage` `wx-blood`），下面有 48 格一覽可以撳去睇其他類型。類型名同解說全部本站原創；血型性格冇科學根據，說明放喺 ⓘ 彈窗（hover 或撳開，唔使 scroll，會自動貼返入畫面）。配水晶跟血型五行（`BLOOD_INFO[血型].el`：A 金、B 木、O 火、AB 水）。未揀血型就唔計入總覽。
 - **玄空飛星**（風水分頁 `xuankong`，`paneXuankong()`）：九宮格（南方喺上）。每格顯示方位五行（後天八卦）、2026 流年飛星同化解建議、用家八宅本命卦嘅吉凶。撳格用 `showCell()` 原地更新；`renderLuoshu()` / `showCell()` 喺分頁唔喺畫面時會直接 return。八字分頁嘅「睇擺位」掣同頂部導覽「玄空飛星」都用 `openXuankong(cell)` 打開。
 - **流年內容自動轉年**：`flowYear()`（app.js）用 lunar.js 搵立春日，得出 `YEAR`；`applyYear()` 開站時填好文字入面嘅 `{Y}` `{NAME}` `{FROM}` `{TO}` `{STAR}`，並移動 `CELLS[].fs`（data.js 存一白入中時嘅位置）。太歲由 `taiSui()` 計，沖、害、破、刑優先過合。唔使再每年手動改，**新文字唔好寫死年份**。
 - **蓍草占**：完整大衍之數 49 根、十八變。3000 次模擬嘅比例接近傳統 1:5:7:3。
@@ -116,8 +121,10 @@ node tests/rules.js   # 立春轉年、太歲、配水晶規則
 
 ## 未做 / 下一步
 
+- 查詢掣只會複製文字，等擁有人提供 LINE／IG 帳號先可以加連結。
+- 貨品仲係畫出嚟嘅圖，等真相片。
+- QR 圖片未產生，網址已經用得。
 - 動畫（銅錢、籤筒、筊杯、蓍草、龜甲、花瓣）未喺真瀏覽器同手機測過。
-- 每件貨嘅專屬網址（例如 `#CR-B01`）同 QR 卡，未做。
 - 後台畀擁有人自己加貨、上載相片，未做。
 - 部署去 Cloudflare Pages，未做（教佢設定時要一步步講）。
 - 紫微：亮度、大限、更多輔星。

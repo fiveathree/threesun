@@ -8,7 +8,7 @@ const els = {};
 const mk = id => ({ id, innerHTML: '', value: vals[id] ?? '', checked: false, disabled: false, hidden: true, className: '', textContent: '', placeholder: '',
   setAttribute() {}, querySelectorAll: () => [], querySelector: sel => sel === '#shell' ? null : mk(sel), addEventListener() {}, focus() {}, scrollIntoView() {} });
 const doc = { documentElement: {}, title: '', getElementById: id => els[id] || (els[id] = mk(id)), querySelectorAll: () => [], addEventListener() {} };
-const ctx = { document: doc, location: { hash: '' }, localStorage: { getItem: () => null, setItem() {} }, navigator: {}, console, setTimeout };
+const ctx = { document: doc, location: { hash: '' }, addEventListener() {}, localStorage: { getItem: () => null, setItem() {} }, navigator: {}, console, setTimeout };
 ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
 for (const f of ['vendor/lunar.js', 'vendor/astronomy.min.js', 'strokes.js', 'data.js', 'data2.js', 'oracles.js', 'blood.js', 'more.js', 'shushu.js', 'persona.js', 'zone48.js'])
   vm.runInContext(fs.readFileSync(R + f, 'utf8'), ctx, { filename: f });

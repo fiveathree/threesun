@@ -4,7 +4,7 @@ const root = path.join(__dirname, '..');
 const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
 function load(nowIso) {
   const els = {}, mk = id => ({ id, value: { bdate: '1986-03-15', btime: '10:00', bgender: 'f', bplace: 'khh' }[id] || '', innerHTML: '', hidden: true, setAttribute() {}, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] });
-  const ctx = { console, setTimeout, navigator: {}, location: { hash: '' }, localStorage: { getItem: () => null, setItem() {} },
+  const ctx = { console, setTimeout, navigator: {}, location: { hash: '' }, addEventListener() {}, localStorage: { getItem: () => null, setItem() {} },
     document: { documentElement: {}, getElementById: id => els[id] || (els[id] = mk(id)), querySelectorAll: () => [], addEventListener() {} } };
   ctx.window = ctx; vm.createContext(ctx);
   vm.runInContext(`{ const R = Date, at = new R('${nowIso}').getTime(); Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(at); } static now() { return at; } }; }`, ctx);
@@ -37,4 +37,22 @@ const seen = JSON.parse(now(`(() => { const seen = {}; for (let i = 0; i < 400; 
 const never = JSON.parse(now('JSON.stringify(PRODUCTS.map(p => p.id))')).filter(id => !seen[id]);
 assert.deepEqual(never, [], 'products that are never recommended: ' + never);
 for (let m = 1; m <= 12; m++) assert.equal(now(`stView = ${m}; paneStone().match(/data-open=/g).length`), 3, 'birthstone month ' + m);
+
+// A typed name must never become live HTML.
+assert.ok(!now(`$('bname').value = '<img src=x onerror=1>'; profile = readProfile(); paneMap(chartData()).life()`).includes('<img'), 'name is not escaped: use esc() in readProfile()');
+// Blood type changes the crystals.
+assert.equal(JSON.parse(now(`JSON.stringify([...new Set(BLOOD_TYPES.map(b => { bdType = b; bdView = null; return paneBlood().match(/data-open="\\w+"/)[0]; }))])`)).length, 4, 'each blood type needs its own crystals');
+// index.html shows the same Chinese text before the scripts load.
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+for (const [, , key, text] of html.matchAll(/<(\w+)[^>]*data-t="(\w+)"[^>]*>([\s\S]*?)<\/\1>/g)) assert.equal(text, now(`T.zh.${key}`), `index.html text for ${key} is out of date: copy it from T.zh`);
+// Element colours stay readable: 4.5:1 on their own tint and on the card surface, light and dark.
+const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
+const lum = h => { const v = h.match(/\w\w/g).map(x => parseInt(x, 16) / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+css.match(/--bg:#[\s\S]*?--water-bg:#\w+/g).forEach((theme, i) => {
+  const c = Object.fromEntries([...theme.matchAll(/--([\w-]+):#(\w{6})/g)].map(m => [m[1], m[2]]));
+  for (const e of ['wood', 'fire', 'earth', 'metal', 'water']) for (const [fg, bg] of [[e, e + '-bg'], [e, 'surface'], ['muted', e + '-bg']]) {
+    const [hi, lo] = [lum(c[fg]), lum(c[bg])].sort((a, b) => b - a), r = (hi + .05) / (lo + .05);
+    assert.ok(r >= 4.5, `theme ${i}: --${fg} on --${bg} is ${r.toFixed(2)}, needs 4.5`);
+  }
+});
 console.log('All rules hold. Recommended in 400 charts:', JSON.stringify(seen));

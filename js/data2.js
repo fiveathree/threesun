@@ -3,10 +3,10 @@
 const T2 = {
  zh:{
   heroTitle:'命理、星象、占卜、風水，<br>算完揀返你嘅石',
-  heroText:'輸入一次出生資料，十幾種推算都會用到。每個結果最後都會配返適合你嘅水晶。',
-  heroFine:'已填入示範資料。八字同節氣按天文曆法計算。所有結果屬傳統文化同娛樂參考，唔代表任何保證。',
-  fTime:'出生時間',fNoTime:'唔知道出生時間',fGender:'性別',female:'女',male:'男',fPlace:'出生地',
-  groups:{fate:'命理',stars:'星象',div:'占卜',fs:'風水',phys:'相學'},
+  heroText:'輸入一次出生資料，三十幾種推算都會用到。每個結果最後都會配返適合你嘅水晶。',
+  heroFine:'出生資料只會存喺你呢個瀏覽器，唔會上載。八字同節氣按天文曆法計算。所有結果屬傳統文化同娛樂參考，唔代表任何保證。',
+  fTime:'出生時間',fNoTime:'唔知道出生時間',fGender:'性別',female:'女',male:'男',clearBirth:'清除我嘅資料',whoDemo:'示範',whoOwn:'你嘅資料',whoNoTime:'冇時間',fPlace:'出生地',
+  groups:{start:'推介',fate:'命理',stars:'星象',div:'占卜',fs:'風水',phys:'相學'},
   tabs:{bazi:'八字五行',overview:'五行總覽',ziwei:'紫微斗數',life:'生命靈數',name:'姓名學',astro:'星盤',sx:'生肖太歲',tarot:'塔羅',iching:'金錢卦',qian:'求籤',kua:'八宅本命卦',xuankong:'玄空飛星',almanac:'農民曆',today:'今日運勢',palm:'手相面相'},
   needTime:'呢個推算需要出生時間。喺左邊填返時間，再撳「開始推算」。',
   /* ziwei */
@@ -58,10 +58,10 @@ const T2 = {
  },
  en:{
   heroTitle:'Destiny, stars, oracles, feng shui,<br>then the stone for you',
-  heroText:'Enter your birth details once and more than a dozen readings use them. Each one ends with the crystals that suit it.',
-  heroFine:'Sample details are filled in. Bazi and solar terms are worked out astronomically. All readings are cultural tradition and entertainment, not a promise of any outcome.',
-  fTime:'Time of birth',fNoTime:'I don’t know my birth time',fGender:'Gender',female:'Female',male:'Male',fPlace:'Place of birth',
-  groups:{fate:'Destiny',stars:'Stars',div:'Oracles',fs:'Feng shui',phys:'Hands & face'},
+  heroText:'Enter your birth details once and more than thirty readings use them. Each one ends with the crystals that suit it.',
+  heroFine:'Your birth details stay in this browser and are never uploaded. Bazi and solar terms are worked out astronomically. All readings are cultural tradition and entertainment, not a promise of any outcome.',
+  fTime:'Time of birth',fNoTime:'I don’t know my birth time',fGender:'Gender',female:'Female',male:'Male',clearBirth:'Clear my details',whoDemo:'Sample',whoOwn:'Your details',whoNoTime:'no time',fPlace:'Place of birth',
+  groups:{start:'Start here',fate:'Destiny',stars:'Stars',div:'Oracles',fs:'Feng shui',phys:'Hands & face'},
   tabs:{bazi:'Bazi',overview:'Element summary',ziwei:'Zi Wei Dou Shu',life:'Life path',name:'Name numbers',astro:'Birth chart',sx:'Chinese zodiac',tarot:'Tarot',iching:'I Ching',qian:'Fortune sticks',kua:'Kua number',xuankong:'Flying stars',almanac:'Almanac',today:'Today',palm:'Palm & face'},
   needTime:'This reading needs your birth time. Add it on the left, then press Read.',
   zwLead:(n,s)=>`${n?n+'’s':'Your'} Life Palace star<span class="big">${s}</span>`,

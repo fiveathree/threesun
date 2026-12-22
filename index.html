@@ -9,6 +9,12 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="水晶手鏈同擺件網店，附八字、紫微斗數、生命靈數、姓名學、九星氣學、誕生石、星盤、48星區、二十八宿、七政四餘、印度占星、瑪雅曆、生肖、48型人格、16型性格、九型人格、配對、塔羅、盧恩符文、奇門遁甲、大六壬、小六壬、金錢卦、梅花易數、蓍草占、龜甲占、求籤、數花瓣、八宅、農民曆、今日運勢同手相面相，每個結果配返適合嘅水晶。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="五行石室｜算完揀返你嘅石">
+<meta property="og:description" content="輸入一次出生資料，睇八字、星盤、塔羅等三十幾種推算，再配返適合你嘅水晶。">
+<meta property="og:url" content="https://fiveathree.github.io/threesun/">
+<meta property="og:image" content="https://fiveathree.github.io/threesun/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="css/style.css">
@@ -16,31 +22,32 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><h1 data-t="brand"></h1><span data-t="brandSub"></span></div>
+    <div class="brand"><h1 data-t="brand">五行石室</h1><span data-t="brandSub">水晶・命理・占卜</span></div>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-lang="zh" aria-pressed="true">中文</button>
       <button type="button" data-lang="en" aria-pressed="false">EN</button>
     </div>
-    <nav class="top"><a href="#bazi" data-t="navBazi"></a><a href="#shop" data-t="navShop"></a><a href="#bazi" id="navPlace" data-t="navPlace"></a></nav>
-    <span class="demo-flag" data-t="demo"></span>
+    <nav class="top"><a href="#bazi" data-t="navBazi">占卜神算</a><a href="#shop" data-t="navShop">選購</a><a href="#bazi" id="navPlace" data-t="navPlace">玄空飛星</a></nav>
+    <span class="demo-flag" data-t="demo">示範網站・貨品及價錢為例子</span>
   </header>
 
   <section class="tool" id="bazi">
     <div class="intro">
-      <h2 data-t="heroTitle"></h2>
-      <p data-t="heroText"></p>
+      <h2 data-t="heroTitle">命理、星象、占卜、風水，<br>算完揀返你嘅石</h2>
+      <p data-t="heroText">輸入一次出生資料，三十幾種推算都會用到。每個結果最後都會配返適合你嘅水晶。</p>
       <form class="birth" id="birthForm">
-        <label class="full" for="bdate"><span data-t="fDate"></span><input type="date" id="bdate" value="1986-03-15" min="1920-01-01" required></label>
-        <label for="btime"><span data-t="fTime"></span><input type="time" id="btime" value="10:00"></label>
-        <label for="bgender"><span data-t="fGender"></span><select id="bgender"></select></label>
-        <label class="check full" for="bnotime"><input type="checkbox" id="bnotime"><span data-t="fNoTime"></span></label>
-        <label for="bplace"><span data-t="fPlace"></span><select id="bplace"></select></label>
-        <label for="bname"><span data-t="fName"></span><input type="text" id="bname"></label>
-        <div class="full"><button class="btn" type="submit" data-t="fGo"></button></div>
+        <label class="full" for="bdate"><span data-t="fDate">出生日期（西曆）</span><input type="date" id="bdate" value="1986-03-15" min="1920-01-01" required></label>
+        <label for="btime"><span data-t="fTime">出生時間</span><input type="time" id="btime" value="10:00"></label>
+        <label for="bgender"><span data-t="fGender">性別</span><select id="bgender"></select></label>
+        <label class="check full" for="bnotime"><input type="checkbox" id="bnotime"><span data-t="fNoTime">唔知道出生時間</span></label>
+        <label for="bplace"><span data-t="fPlace">出生地</span><select id="bplace"></select></label>
+        <label for="bname"><span data-t="fName">稱呼（可留空）</span><input type="text" id="bname" maxlength="20"></label>
+        <div class="full"><button class="btn" type="submit" data-t="fGo">開始推算</button><button class="linkbtn" type="button" id="clearBirth" data-t="clearBirth" hidden>清除我嘅資料</button></div>
       </form>
-      <p class="fine" data-t="heroFine"></p>
+      <p class="fine" data-t="heroFine">出生資料只會存喺你呢個瀏覽器，唔會上載。八字同節氣按天文曆法計算。所有結果屬傳統文化同娛樂參考，唔代表任何保證。</p>
     </div>
     <div class="panel">
+      <p class="who" id="who"></p>
       <div class="groups" id="groups" role="group" aria-label="Category"></div>
       <div class="tabs" role="tablist" id="tabs"></div>
       <div class="tabpane" role="tabpanel" id="pane" aria-live="polite"></div>
@@ -48,16 +55,16 @@
   </section>
 
   <section class="shop" id="shop">
-    <div class="sec-head"><div><h2 data-t="shopTitle"></h2><p data-t="shopText"></p></div></div>
+    <div class="sec-head"><div><h2 data-t="shopTitle">選購</h2><p data-t="shopText">每件貨附 QR 卡，掃描即開返呢件貨嘅身分頁：五行、擺位、保養同批次。</p></div></div>
     <div class="filters" role="group" id="typeFilters"></div>
     <div class="filters" role="group" id="elFilters"></div>
     <div class="grid" id="grid"></div>
   </section>
 
   <footer>
-    <span data-t="foot1"></span>
-    <span data-t="foot2"></span>
-    <span data-t="foot3"></span>
+    <span data-t="foot1">水晶、八字、星座、生肖同塔羅內容屬傳統文化同娛樂參考，唔係醫療、投資或財運保證。</span>
+    <span data-t="foot2">示範網站：貨品、價錢、批次資料均為例子，正式上線前需換成實際貨源資料。</span>
+    <span data-t="foot3">塔羅牌圖：Pamela Colman Smith 繪，1909 年 Rider 版（公有領域）；原版掃描修復：Steve P.（steve-p.org）。</span>
   </footer>
 </div>
 

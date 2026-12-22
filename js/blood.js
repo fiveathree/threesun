@@ -2,10 +2,10 @@
    BLOOD48[ZODIAC index][blood index]; blood order = BLOOD_TYPES. */
 const BLOOD_TYPES = ['A', 'B', 'O', 'AB'];
 const BLOOD_INFO = {
-  A: { zh: '細心、守規矩、顧及別人', en: 'Careful, orderly, considerate', rec: 'B08' },
-  B: { zh: '隨性、有創意、我行我素', en: 'Easy-going, creative, independent', rec: 'D01' },
-  O: { zh: '外向、有魄力、重目標', en: 'Outgoing, forceful, goal-driven', rec: 'B07' },
-  AB: { zh: '理性、冷靜、有兩面', en: 'Rational, calm, two-sided', rec: 'B10' }
+  A: { zh: '細心、守規矩、顧及別人', en: 'Careful, orderly, considerate', el: '金' },
+  B: { zh: '隨性、有創意、我行我素', en: 'Easy-going, creative, independent', el: '木' },
+  O: { zh: '外向、有魄力、重目標', en: 'Outgoing, forceful, goal-driven', el: '火' },
+  AB: { zh: '理性、冷靜、有兩面', en: 'Rational, calm, two-sided', el: '水' }
 };
 const BLOOD48 = [
  [ // 水瓶
@@ -87,7 +87,7 @@ const T4 = {
     ovOther: '其他學說嘅象徵五行',
     ovSum: (n, k, e) => `另外 ${n} 種學說之中，最多指向「${e}」（${k} 種）。呢個係性格象徵，同你八字有幾多${e}係兩回事。撳下面任何一項可以睇返嗰個學說。`,
     ovInfo: '最旺同最弱係數你八字入面每個五行有幾多個字（冇出生時間就數六個字），水晶跟最弱嗰行配。如果幾行一樣少，先補排頭嗰行。其他學說嘅五行只係性格象徵，計法同角度各有不同，所以分開列出，唔會影響建議。生肖太歲、抽牌、占卜同未答完嘅問卷唔計。',
-    bdInfo: '48型人格 = 12 星座 × 4 血型（A、B、O、AB）。星座按你填嘅出生日期計，血型喺上面揀。血型性格係日本流行嘅說法，冇科學根據；呢度嘅類型名同解說係本站原創，只作娛樂參考。'
+    bdInfo: '48型人格 = 12 星座 × 4 血型（A、B、O、AB）。星座按你填嘅出生日期計，血型喺上面揀。水晶跟血型性格配五行：A 守規矩屬金，B 創意屬木，O 魄力屬火，AB 冷靜屬水。血型性格係日本流行嘅說法，冇科學根據；呢度嘅類型名同解說係本站原創，只作娛樂參考。'
   },
   en: {
     tabs: { blood: '48 types' },
@@ -105,14 +105,14 @@ const T4 = {
     ovOther: 'Symbolic elements in the other systems',
     ovSum: (n, k, e) => `Of the other ${n} systems, most point to ${e} (${k}). This describes character symbolically; it is not how much ${e} your Bazi holds. Tap any item to open that reading.`,
     ovInfo: 'Strongest and weakest come from counting how many Bazi characters belong to each element (six characters if the birth time is unknown). Crystals follow the weakest; if several are equally low, the first is added first. The other systems use elements only as character symbols, from different angles, so they are listed separately and do not change the advice. Tai Sui, card draws, oracles and unfinished questionnaires are left out.',
-    bdInfo: '48 types = 12 star signs × 4 blood types (A, B, O, AB). Your star sign comes from the birth date you entered; pick your blood type above. Blood-type personality is a popular Japanese idea with no scientific basis. The type names and texts here are written for this site and are for fun only.'
+    bdInfo: '48 types = 12 star signs × 4 blood types (A, B, O, AB). Your star sign comes from the birth date you entered; pick your blood type above. Crystals follow the blood type’s character: orderly A is Metal, creative B is Wood, forceful O is Fire, calm AB is Water. Blood-type personality is a popular Japanese idea with no scientific basis. The type names and texts here are written for this site and are for fun only.'
   }
 };
 ['zh','en'].forEach(k => { Object.assign(T2[k].tabs, T4[k].tabs); const c = Object.assign({}, T4[k]); delete c.tabs; Object.assign(T2[k], c); });
 
 /* pane: uses app.js helpers inside functions only, like oracles.js */
-let bdType = 'A', bdView = null;
-try { const s = localStorage.getItem('wx-blood'); if (BLOOD_TYPES.includes(s)) bdType = s; } catch (e) {}
+let bdType = 'A', bdView = null, bdPicked = false;
+try { const s = localStorage.getItem('wx-blood'); if (BLOOD_TYPES.includes(s)) { bdType = s; bdPicked = true; } } catch (e) {}
 const BD_ROWS = [2,3,4,5,6,7,8,9,10,11,0,1];  // Aries first
 const bdEl = z => ({ 火: '火', 土: '土', 風: '金', 水: '水' })[z.el];
 const softWrap = s => isEn() ? s.replace(/([A-Za-z]{5})(?=[A-Za-z]{3})/g, '$1&shy;') : s;   // hyphen points for long English words in narrow grid cells
@@ -126,15 +126,15 @@ function paneBlood() {
     BD_ROWS.map(r => `<span class="bd-sign">${ZODIAC[r].sym}<small>${isEn() ? ZODIAC[r].en : ZODIAC[r].zh}</small></span>` +
       BLOOD_TYPES.map((x, j) => `<button type="button" class="bd-cell el-${bdEl(ZODIAC[r])}${r === mine && j === mb ? ' hint' : ''}" data-bdz="${r}" data-bdb="${j}" aria-pressed="${r === zi && j === bi}">${softWrap(BLOOD48[r][j][k])}</button>`).join('')).join('') + '</div>';
   return `<div class="bd-pick"><span class="bd-label">${t('bdPick')}${infoTip(t('bdInfoLabel'), t('bdInfo'))}</span><div class="filters">${pick}</div></div>` +
-    block(bdEl(z), `<p class="lead">${isMine ? t('bdLead')(profile.name, sname, b, d[k]) : t('bdOther')(sname, b, d[k])}</p>
+    block(BLOOD_INFO[b].el, `<p class="lead">${isMine ? t('bdLead')(profile.name, sname, b, d[k]) : t('bdOther')(sname, b, d[k])}</p>
     <p style="margin:0">${d[k + 1]}</p>
     <div class="facts">${fact(t('bdFacts').sign, z.kw[isEn() ? 1 : 0])}${fact(t('bdFacts').blood, BLOOD_INFO[b][lang])}${fact(t('bdFacts').type, `#${bdNum(zi, bi)} / 48`)}</div>
     ${isMine ? '' : `<p style="margin:0"><button type="button" class="chip" id="bdBack">${t('bdMine')}</button></p>`}`) +
-    `<h4 class="bd-h">${t('bdAll')}</h4>${grid}` + crystalsFor(bdEl(z));
+    `<h4 class="bd-h">${t('bdAll')}</h4>${grid}` + crystalsFor(BLOOD_INFO[b].el);
 }
 ORACLE_PANES.blood = paneBlood;
 ORACLE_WIRE.blood = pane => {
-  pane.querySelectorAll('[data-bd]').forEach(x => x.onclick = () => { bdType = x.dataset.bd; bdView = null; try { localStorage.setItem('wx-blood', bdType); } catch (e) {} renderPane(); });
+  pane.querySelectorAll('[data-bd]').forEach(x => x.onclick = () => { bdType = x.dataset.bd; bdPicked = true; bdView = null; try { localStorage.setItem('wx-blood', bdType); } catch (e) {} renderPane(); });
   pane.querySelectorAll('[data-bdz]').forEach(x => x.onclick = () => { bdView = [+x.dataset.bdz, +x.dataset.bdb]; renderPane(); });
   const back = pane.querySelector('#bdBack'); if (back) back.onclick = () => { bdView = null; renderPane(); };
 };
