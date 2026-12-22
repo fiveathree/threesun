@@ -92,12 +92,18 @@ const recsOfEl = (el, n = 3) => PRODUCTS.filter(p => p.el === el).map(p => p.id)
 /* One rule for every reading: the reading's element → its bracelet and ornament, plus a bracelet for the
    user's weakest Bazi element (or the element that feeds it, when they are the same). lastEl lets 五行總覽 collect results. */
 let lastEl = null;
-function crystalsFor(el, lead) {
+function crystalsFor(el, leadId) {
   lastEl = el;
   const own = pickEl === el ? Object.keys(GEN).find(k => GEN[k] === el) : pickEl;
-  const of = (e, type) => (PRODUCTS.find(p => p.el === e && p.type === type) || {}).id;
-  const nm = t('elName');
-  return recList([lead || of(el, '手鏈'), of(own, '手鏈'), of(el, '擺件')]).replace('</h4>', `</h4><p class="recs-why">${t('recWhy')(nm(el), nm(own), pickEl === el ? nm(pickEl) : '')}</p>`);
+  const lead = leadId && byId(leadId);
+  // Several products can share an element: the birth date decides which, so one person sees the same choice in every tab.
+  const of = (e, type) => {
+    if (lead && lead.el === e && lead.type === type) return lead.id;
+    const all = PRODUCTS.filter(p => p.el === e && p.type === type);
+    return all[hash(`${profile.y}-${profile.m}-${profile.d}|${e}`) % all.length].id;
+  };
+  const nm = t('elName'), why = pickEl === el ? t('recNeed')(nm(el), nm(own)) : t('recWhy')(nm(el), nm(own));
+  return recList([of(el, '手鏈'), of(own, '手鏈'), of(el, '擺件')]).replace('</h4>', `</h4><p class="recs-why">${why}</p>`);
 }
 function wireOpen(root) { root.querySelectorAll('[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); openPassport(a.dataset.open); }); }
 const block = (el, html) => `<div class="el-${el} stack">${html}</div>`;
@@ -118,6 +124,35 @@ function readProfile() {
   if (!noTime && tv) { [hh, mm] = tv.split(':').map(Number); }
   return { y, m, d, hh, mm, gender: $('bgender').value, place: PLACES.find(p => p.id === $('bplace').value) || PLACES[0], name: $('bname').value.trim() };
 }
+
+/* ---------- current solar year (starts on 立春) ---------- */
+function flowYear(now) {
+  const start = y => { const s = Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable()['立春']; return new Date(s.getYear(), s.getMonth() - 1, s.getDay()); };
+  const y = now >= start(now.getFullYear()) ? now.getFullYear() : now.getFullYear() - 1;
+  const from = start(y), to = start(y + 1); to.setDate(to.getDate() - 1);
+  const gan = mod(y - 4, 10), zhi = mod(y - 4, 12);
+  return { y, gan, zhi, el: ST_EL[gan], star: mod(2026 - y, 9) + 1, from, to };
+}
+const YEAR = flowYear(new Date());
+function taiSui(b, z) {
+  const pair = list => list.some(p => p.includes(b) && p.includes(z));
+  return b === z ? 'zhi' : mod(b - z, 12) === 6 ? 'chong' : pair(HAI) ? 'hai' : pair(PO) ? 'po' : pair(XING) ? 'xing' : pair(SANHE) ? 'sanhe' : LIUHE[b] === z ? 'liuhe' : 'none';
+}
+/* Fill {Y} etc. in the interface text and move the flying stars to this year's squares. */
+function applyYear() {
+  const zhD = d => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`, enD = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const words = {
+    zh: { Y: YEAR.y, NAME: `${ST[YEAR.gan]}${BR[YEAR.zhi]}${ANI_ZH[YEAR.zhi]}年`, FROM: zhD(YEAR.from), TO: zhD(YEAR.to), STAR: STARS[YEAR.star].zh.slice(0, 2) },
+    en: { Y: YEAR.y, NAME: `Year of the ${EL_EN[YEAR.el]} ${ANI_EN[YEAR.zhi]}`, FROM: enD(YEAR.from), TO: enD(YEAR.to), STAR: STARS[YEAR.star].en }
+  };
+  const fill = (o, w) => Object.keys(o).forEach(k => {
+    if (typeof o[k] === 'string') o[k] = o[k].replace(/\{(Y|NAME|FROM|TO|STAR)\}/g, (_, x) => w[x]);
+    else if (o[k] && typeof o[k] === 'object') fill(o[k], w);
+  });
+  fill(T.zh, words.zh); fill(T.en, words.en);
+  CELLS.forEach(c => c.fs = mod(c.fs + YEAR.star - 2, 9) + 1);
+}
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 
 /* ---------- static text ---------- */
 function applyStatic() {
@@ -324,11 +359,11 @@ function paneAstro() {
 function paneSx(c) {
   const b = c.p[0][1];
   const ani = isEn() ? `${ANI_EN[b]} ${ANI_ZH[b]}` : ANI_ZH[b];
-  const rel = TAISUI_2026[b] || 'none';
+  const rel = taiSui(b, YEAR.zhi);
   const kind = rel === 'none' ? 'none' : (rel === 'sanhe' || rel === 'liuhe') ? 'good' : 'bad';
   const group = SANHE.find(g => g.includes(b)).filter(x => x !== b);
   const aname = x => isEn() ? ANI_EN[x] : ANI_ZH[x];
-  const el = kind === 'bad' ? '水' : kind === 'good' ? '土' : pickEl;   // 2026 火年：犯太歲以水制火；合太歲取火生土
+  const el = kind === 'bad' ? Object.keys(KE).find(k => KE[k] === YEAR.el) : kind === 'good' ? GEN[YEAR.el] : pickEl;   // 犯太歲取剋流年之行，合太歲取流年所生
   return block(el, `<p class="lead">${t('sxLead')(profile.name, ani)}</p>
     <p class="sub">${t('sxYear')}</p>
     <div class="facts">${fact(t('sxFacts').rel, t('sxRel')[rel], kind === 'bad' ? 'warn' : kind === 'good' ? 'good' : '')}${fact(t('sxFacts').ally, group.map(aname).join(t('sep')))}${fact(t('sxFacts').pair, aname(LIUHE[b]))}</div>
@@ -353,10 +388,10 @@ function paneTarot() {
       <span class="ori">${d.rev ? t('rev') : t('up')}</span>
       <p>${(d.rev ? c.rv : c.up)[k]}</p></div>`;
   }).join('');
-  const el = byId(TAROT[tarotDraw[1].i].rec).el;   // 「現在」嗰張牌嘅五行
+  const lead = TAROT[tarotDraw[1].i].rec, el = byId(lead).el;   // 「現在」嗰張牌嘅五行
   return `<form class="tq" id="tqForm"><label for="tq">${t('tQ')}<input id="tq" type="text" value="${esc(q)}" placeholder="${t('tQPh')}"></label><button class="btn" type="submit">${t('tDraw')}</button>${infoTip(t('whatIs'), t('tHint'))}</form>
     ${q ? `<p class="sub" style="margin:0">${t('tSum')(esc(q))}</p>` : ''}
-    <div class="spread">${cards}</div>${crystalsFor(el)}`;
+    <div class="spread">${cards}</div>${crystalsFor(el, lead)}`;
 }
 
 /* ---------- 八宅本命卦 ---------- */
@@ -448,23 +483,25 @@ function panePalm() {
 }
 
 /* ---------- 五行總覽 ---------- */
-const OV_KEYS = ['bazi','ziwei','life','nine','stone','astro','sx','xiu','qizheng','vedic','maya','blood','hd','kua','mbti','ennea'];
+/* 八字 decides what is strong and what to add; the other systems only show symbolic elements, so they are tallied apart.
+   生肖 is left out because its element is this year's remedy, not the person's own. */
+const OV_KEYS = ['ziwei','life','nine','stone','astro','xiu','qizheng','vedic','maya','blood','hd','kua','mbti','ennea'];
 function paneOverview(c) {
-  const P = paneMap(c), got = [];
+  const P = paneMap(c), got = [], nm = t('elName');
   OV_KEYS.forEach(k => {
-    if (k === 'mbti' && ans16.some(a => a == null)) return;
-    if (k === 'ennea' && !enPick.length) return;
-    lastEl = null; try { P[k](); } catch (e) { return; }
+    if (k === 'mbti' && ans16.some(a => a == null) || k === 'ennea' && !enPick.length || k === 'qizheng' && profile.hh == null) return;
+    lastEl = null; P[k]();
     if (lastEl) got.push([k, lastEl]);
   });
-  if (!got.length) return `<p>${t('ovNone')}</p>`;
+  const total = ELS.reduce((a, e) => a + c.count[e], 0), most = Math.max(...ELS.map(e => c.count[e])), season = BR_EL[c.p[1][1]];
+  const strong = ELS.filter(e => c.count[e] === most).sort((a, b) => (b === season) - (a === season));   // tie: the birth month's element is the stronger
   const cnt = {}; ELS.forEach(e => cnt[e] = got.filter(g => g[1] === e).length);
-  const top = ELS.slice().sort((a, b) => cnt[b] - cnt[a] || (b === pickEl) - (a === pickEl))[0], nm = t('elName'), max = Math.max(...ELS.map(e => cnt[e]));
+  const max = Math.max(...ELS.map(e => cnt[e])), tops = ELS.filter(e => cnt[e] === max).map(nm).join(t('sep'));
   const bars = ELS.map(e => `<div class="bar el-${e}"><b>${nm(e)}</b><div class="track"><div class="fill" style="width:${cnt[e] / max * 100}%"></div></div><span>${cnt[e]}</span></div>`).join('');
   const list = got.map(([k, e]) => `<button type="button" class="chip ov-item el-${e}" data-goto="${k}"><i></i>${t('tabs')[k]} · ${nm(e)}</button>`).join('');
-  return block(top, `<p class="lead">${t('ovLead')(nm(top))}${infoTip(t('whatIs'), t('ovInfo'))}</p>
-    <p style="margin:0">${t('ovSum')(got.length, cnt[top], nm(top))}</p>
-    <div class="bars">${bars}</div><div class="filters">${list}</div>`) + crystalsFor(top);
+  return block(pickEl, `<p class="lead">${t('ovLead')(nm(pickEl))}${infoTip(t('whatIs'), t('ovInfo'))}</p>
+    <div class="facts">${fact(t('ovFacts').strong, `${strong.map(nm).join(t('sep'))} · ${most}/${total}`)}${fact(t('ovFacts').weak, `${c.weak.map(nm).join(t('sep'))} · ${c.count[pickEl]}/${total}`)}</div>`) + crystalsFor(pickEl) +
+    `<div class="stack"><h4 class="mini">${t('ovOther')}</h4><p style="margin:0">${t('ovSum')(got.length, max, tops)}</p><div class="bars">${bars}</div><div class="filters">${list}</div></div>`;
 }
 
 /* ---------- pane router ---------- */
@@ -589,12 +626,17 @@ function showCell(c) {
 
 /* ---------- boot ---------- */
 function refresh() { profile = readProfile() || profile; renderPane(); renderGrid(); }
-$('birthForm').addEventListener('submit', e => { e.preventDefault(); refresh(); });
+$('birthForm').addEventListener('submit', e => {
+  e.preventDefault(); refresh();
+  if (matchMedia('(max-width:760px)').matches) $('groups').scrollIntoView({ behavior: 'smooth' });   // results sit below the form on phones
+});
 $('bnotime').addEventListener('change', () => { $('btime').disabled = $('bnotime').checked; });
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
   lang = b.dataset.lang; try { localStorage.setItem('wx-lang', lang); } catch (e) {}
   applyStatic(); refresh(); if (openId) openPassport(openId);
 });
+applyYear();
+$('bdate').max = todayISO();
 applyStatic();
 profile = readProfile();
 drawTarot(); oracleInit();

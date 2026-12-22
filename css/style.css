@@ -135,7 +135,8 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
 
   .tool,.place-body{grid-template-columns:minmax(0,1fr)}
   .passport{grid-template-columns:1fr}
-  nav.top{display:none}
+  nav.top{flex-basis:100%;order:3;gap:6px 22px}
+  nav.top a{padding:8px 0}
 }
 @media (max-width:420px){
   .glyph{font-size:24px}

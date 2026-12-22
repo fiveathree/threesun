@@ -21,9 +21,9 @@ const T5 = {
     mtRec: '情侶可以各自戴補自己五行嘅手鏈，或者一齊揀同款。',
     mtInfo: '配對分數由三部分平均：星座元素（火風、土水互相配合）、生肖（六合、三合加分，相沖、相害減分）、八字日主五行（相生最好，比和次之，相剋要磨合）。對方唔使填出生時間。純屬娛樂參考。',
     nnLead: (n, s) => `${n ? n + '嘅' : '你嘅'}本命星係<span class="big">${s}</span>`,
-    nnFacts: { month: '月命星', el: '五行', y26: '2026 年位置' },
-    nnInfo: '九星氣學係日本流行嘅九星術，同玄空飛星用同一套九星。本命星按立春計年份，月命星按節氣計月份。2026 年一白入中，你嘅本命星今年飛到邊個宮位，就睇嗰個宮嘅運勢（傳統說法）。',
-    nnYear: '2026 年運勢',
+    nnFacts: { month: '月命星', el: '五行', y26: '{Y} 年位置' },
+    nnInfo: '九星氣學係日本流行嘅九星術，同玄空飛星用同一套九星。本命星按立春計年份，月命星按節氣計月份。{Y} 年{STAR}入中，你嘅本命星今年飛到邊個宮位，就睇嗰個宮嘅運勢（傳統說法）。',
+    nnYear: '{Y} 年運勢',
     xuLead: (n, s) => `${n ? n + '出生嗰日' : '你出生嗰日'}值<span class="big">${s}</span>`,
     xuFacts: { shou: '四象', zheng: '七政', animal: '星禽', luck: '吉凶' },
     xuInfo: '二十八宿係中國古代將天空分成 28 個星區，每日輪流「值日」。呢度用你出生嗰日嘅值日星宿（同農民曆一樣）。日本「宿曜占星術」用 27 宿、算法唔同，所以結果可能唔一樣。',
@@ -60,9 +60,9 @@ const T5 = {
     mtRec: 'Each person can wear a bracelet for their own weak element, or choose a matching pair.',
     mtInfo: 'The score averages three parts: star-sign elements (fire with air, earth with water work well), Chinese zodiac (Six and Three Harmony score higher, Clash and Harm lower) and the Bazi day-master elements (supportive is best, same is next, controlling needs work). Their birth time is not needed. For fun only.',
     nnLead: (n, s) => `${n ? n + '’s' : 'Your'} birth star is<span class="big">${s}</span>`,
-    nnFacts: { month: 'Month star', el: 'Element', y26: '2026 position' },
-    nnInfo: 'Nine Star Ki is the Japanese form of the nine-star system also used in Flying Stars feng shui. The birth star follows the solar year from Li Chun; the month star follows the solar terms. In 2026 star 1 is in the centre; the palace your star moves to sets the year’s theme (traditional view).',
-    nnYear: '2026 outlook',
+    nnFacts: { month: 'Month star', el: 'Element', y26: '{Y} position' },
+    nnInfo: 'Nine Star Ki is the Japanese form of the nine-star system also used in Flying Stars feng shui. The birth star follows the solar year from Li Chun; the month star follows the solar terms. In {Y} the star {STAR} is in the centre; the palace your star moves to sets the year’s theme (traditional view).',
+    nnYear: '{Y} outlook',
     xuLead: (n, s) => `${n ? n + ' was' : 'You were'} born on a day of<span class="big">${s}</span>`,
     xuFacts: { shou: 'Quadrant', zheng: 'Seven luminaries', animal: 'Mansion animal', luck: 'Omen' },
     xuInfo: 'The 28 Lunar Mansions divide the sky into 28 sections, and each takes a turn ruling a day. This uses the mansion ruling your birth day, as in the Chinese almanac. Japanese Sukuyo astrology uses 27 mansions and a different method, so results can differ.',
@@ -134,7 +134,7 @@ function paneMatch(c) {
   const nm = x => isEn() ? x.en : x.zh, an = b => isEn() ? ANI_EN[b] : ANI_ZH[b];
   const cls = k => ['diff', 'chong', 'hai', 'ke'].includes(k) ? 'bad' : ['good', 'liuhe', 'sanhe', 'gen'].includes(k) ? 'good' : '';
   const w2 = weakOf(p2);
-  return `<form class="tq" id="mtForm"><label for="mtDate">${t('mtForm')}<input id="mtDate" type="date" value="${esc(mtIn.date)}" min="1920-01-01" max="2026-12-31" required></label>
+  return `<form class="tq" id="mtForm"><label for="mtDate">${t('mtForm')}<input id="mtDate" type="date" value="${esc(mtIn.date)}" min="1920-01-01" max="${todayISO()}" required></label>
       <label for="mtName">${t('mtName')}<input id="mtName" type="text" value="${esc(mtIn.name)}"></label><button class="btn" type="submit">${t('mtGo')}</button></form>` +
     block(sc >= 72 ? '木' : sc >= 60 ? '土' : '火', `<p class="lead">${t('mtLead')(profile.name, esc(mtIn.name), sc)}${infoTip(t('whatIs'), t('mtInfo'))}</p>
     <p style="margin:0">${t('mtVerdict')(sc)}</p>
@@ -154,7 +154,7 @@ const NINE = [null,
  { el: '土', zh: ['八白土星', '穩重、有毅力，擅長儲蓄同累積，遇變能轉。'], en: ['8 White Earth', 'Steady and persistent, good at saving and turning change to advantage.'] },
  { el: '火', zh: ['九紫火星', '熱情、有品味，觸覺敏銳，鍾意成為焦點。'], en: ['9 Purple Fire', 'Passionate and stylish, perceptive and fond of the spotlight.'] }
 ];
-const NINE_YEAR = [   // by CELLS index (palace the star sits in for 2026)
+const NINE_YEAR = [   // by CELLS index (palace the birth star sits in this year)
  ['人緣同合作運旺，適合傾合作、擴闊人脈。', 'Good year for partnerships and widening your network.'],
  ['表現機會多、容易受注目，留意情緒同口舌。', 'Plenty of chances to shine; watch your temper and words.'],
  ['宜穩守、照顧身體同屋企，唔好急進。', 'Hold steady and look after health and home; don’t rush.'],

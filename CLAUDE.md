@@ -27,7 +27,7 @@ js/vendor/lunar.js    lunar-javascript（農曆、節氣、八字、宜忌）MIT
 js/vendor/astronomy.min.js  Astronomy Engine（行星位置）MIT
 js/strokes.js         康熙字典筆劃表（U+4E00–U+9FFF，每字一個 char，值 = charCode - 48）MIT
 js/data.js            貨品 PRODUCTS、介面文字 T、五行 EL_INFO、星座 ZODIAC、塔羅 TAROT、
-                      2026 太歲、九宮 CELLS、流年飛星 STARS
+                      太歲關係、九宮 CELLS、流年飛星 STARS
 js/data2.js           T2 文字、出生地 PLACES、紫微、生命靈數、姓名學、八宅 KUA、
                       易經 TRIGRAMS/KW/HEX、籤詩 QIAN、手相面相、農民曆簡轉繁同英譯
 js/oracles.js         有動畫嘅占卜：金錢卦、梅花易數、蓍草占、龜甲占、求籤、數花瓣
@@ -40,11 +40,12 @@ js/app.js             主程式：計算、各分頁 pane（包括玄空飛星�
 img/tarot/00–21.jpg   22 張大阿爾克那（1909 Rider 原版掃描，公有領域）
 favicon.svg / favicon-32.png / apple-touch-icon.png
 tests/smoke.js        無頭測試
+tests/rules.js        轉年同配水晶規則測試
 ```
 
 **Script 載入次序有關係**（見 `index.html` 底部）：vendor → strokes → data → data2 → oracles → blood → more → shushu → persona → zone48 → app。
 - `blood.js`、`more.js`、`shushu.js`、`persona.js` 同 `oracles.js` 一樣：頂層將 `T4`–`T7` 併入 `T2`（`tabs` 同 `groups` 係合併，唔係覆蓋），再將分頁加入 `ORACLE_PANES` / `ORACLE_WIRE`，所以一定要喺 oracles 之後、app 之前載入。後面嘅檔案會用前面嘅嘢（例如 `shushu.js` 用 `more.js` 嘅 `lunarOf`、`KE`）。
-- **ⓘ 說明**：長說明唔好直接放頁面，用 `infoTip(標籤, 文字)` 放喺標題旁邊；`renderPane()` 尾會自動 `wireTips(pane)`。彈窗按文字大小、唔使 scroll、會自動貼返入畫面。
+- **ⓘ 說明**：長說明唔好直接放頁面，用 `infoTip(標籤, 文字)` 放喺標題旁邊；`renderPane()` 尾會自動 `wireTips(pane)`。彈窗按文字大小、唔使 scroll、會自動貼返入畫面。開關用 pointer 事件分開真滑鼠同手指；唔好改返 `mouseenter`，因為手機一撳會先開後閂。改完要用真滑鼠撳一次測試，`.click()` 測唔到。
 - 喺 OneDrive 資料夾**唔好用 `git stash`**：OneDrive 鎖住檔案會令 stash pop 只還原一半。
 - `oracles.js` 喺 `app.js` 之前載入，佢喺頂層將 `T3` 併入 `T2`；佢嘅函數用 `app.js` 嘅 helper（`t`、`block`、`recList`…），但只喺函數入面用，所以冇問題。
 - `app.js` 第一行將 `T2` 併入 `T`。
@@ -63,8 +64,8 @@ tests/smoke.js        無頭測試
   - 相學 `palm`
 - **加新分頁**：寫 `paneXxx()` 回傳 HTML string → 加入 `renderPane()` 嘅 `P` map（或者 `oracles.js` 嘅 `ORACLE_PANES`）→ 要綁事件就加 `ORACLE_WIRE[key] = pane => {...}` → `T.zh.tabs` / `T.en.tabs` 加名 → 加入 `GROUPS`。
 - 每次 render 都係成個 pane `innerHTML` 重寫，事件喺 `renderPane()` 尾重新綁。動畫做法：喺現有 DOM 做完動畫，再更新 state 同 `renderPane()` 出靜態結果。
-- **配水晶（統一規則，唔好再自己揀貨）**：每個結果先決定一個「結果五行」（同 `block(el, …)` 嘅顏色一樣），然後以 `crystalsFor(el)` 收尾：結果五行嘅手鏈 + 補八字最弱五行（`pickEl`；如果一樣就用生佢嘅五行）嘅手鏈 + 結果五行嘅擺件，固定 3 件，上面有一句原因（`recWhy`）。結果本身係某件貨（誕生石、塔羅「現在」牌、符文）就用 `crystalsFor(el, 產品id)` 頂替第一件。唔好直接 call `recList`，smoke test 會報錯。
-- **五行總覽**（`overview`，命理第二個分頁）：逐個用出生資料計嘅學說（`OV_KEYS`）render 一次，讀 `crystalsFor` 留低嘅 `lastEl`，數邊個五行最多。抽牌、占卜、未答嘅問卷、姓名學（預設係示範名）同手相（預設答案）唔計。加新學說要諗清楚應唔應該加入 `OV_KEYS`。
+- **配水晶（統一規則，唔好再自己揀貨）**：每個結果以 `crystalsFor(結果五行)` 收尾，固定 3 件：結果五行手鏈 + 補八字最弱五行（`pickEl`；一樣就用生佢嘅五行）手鏈 + 結果五行擺件。同一五行有幾款時，按出生日期揀，所以同一個人每個分頁見到嘅款一致，而所有貨都有機會出。結果本身係某件貨（誕生石、塔羅、符文）就傳第二個參數，會頂替同類型嗰格。唔好直接 call `recList`。
+- **五行總覽**（`overview`）：主結論只睇八字：最旺、最弱，建議補最弱。其他學說（`OV_KEYS`）嘅五行只係性格象徵，分開列票數，**唔好再撈埋一齊做「主要五行」**，否則會講「你屬水」但八字得 0 個水。生肖（流年化解用）、抽牌、未答完問卷唔計。
 - **五行顏色**：外層加 class `el-木` 等，入面用 `var(--c)` / `var(--cb)`。`block(el, html)` 會包好。
 - `pickEl` = 八字最弱五行，好多地方用嚟推介。
 
@@ -77,7 +78,7 @@ tests/smoke.js        無頭測試
 - **姓名學**：康熙筆劃五格（天人地外總）、81 數理吉凶表、三才。數字字（一至十）按數值計。
 - **八宅本命卦**：按立春年同性別；公式喺 `kuaOf()`，已用 1986 男 = 坤 2、女 = 坎 1、2000 男 = 離 9、女 = 乾 6 核對。九宮擺位亦顯示本命卦吉凶。
 - **農民曆**：lunar-javascript 嘅宜忌（簡體）經 `toTrad()` 轉繁體；英文翻譯喺 `YIJI_EN`，冇翻譯就顯示中文。
-- **九星氣學**（`nine`）：本命星 = 立春年，`mod(1 - (年 - 2026) - 1, 9) + 1`（2026 一白、1986 五黃）；月命星按月支同本命星組別（1/4/7 寅月起八白、3/6/9 起五黃、2/5/8 起二黑）逆行。已同 lunar.js `getYearNineStar()` / `getMonthNineStar()` 核對。2026 運勢按本命星今年飛到邊宮（`CELLS[].fs`），**每年立春要同飛星一齊更新**。
+- **九星氣學**（`nine`）：本命星 = 立春年，`mod(1 - (年 - 2026) - 1, 9) + 1`（2026 一白、1986 五黃）；月命星按月支同本命星組別（1/4/7 寅月起八白、3/6/9 起五黃、2/5/8 起二黑）逆行。已同 lunar.js `getYearNineStar()` / `getMonthNineStar()` 核對。2026 運勢按本命星今年飛到邊宮（`CELLS[].fs`），每年自動更新。
 - **二十八宿**（`xiu`）：lunar.js `getXiu()` 等（簡體，經 `toTrad()`），即值日星宿，唔係日本宿曜 27 宿。`toTrad()` 嘅 `S2T` 表要有齊「张轸虚娄毕参乌」，之前漏咗會令 6 個星宿嘅生日出錯。
 - **瑪雅曆**（`maya`）：13 月亮曆（Dreamspell）計法，2 月 29 日唔計；基準 2013-07-26 = Kin 164，已核對 2012-12-21 = Kin 207。
 - **小六壬**（`xlr`）：大安起農曆月，再起日、時（子 = 1）。1986-03-15 巳時（農曆二月初六）= 空亡。
@@ -93,7 +94,7 @@ tests/smoke.js        無頭測試
 - **英文格仔斷字**：`softWrap()`（blood.js）喺長英文字每 5 個字母加 `&shy;`，因為部分瀏覽器冇英文斷字字典，手機窄格會亂斷字。
 - **48型人格**（星象分頁 `blood`）：12 星座 × 4 血型。星座用 `sunSign()`，血型喺分頁入面揀（存 `localStorage` `wx-blood`），下面有 48 格一覽可以撳去睇其他類型。類型名同解說全部本站原創；血型性格冇科學根據，說明放喺 ⓘ 彈窗（hover 或撳開，唔使 scroll，會自動貼返入畫面）。配水晶 = 星座 `rec` + `BLOOD_INFO[血型].rec`。
 - **玄空飛星**（風水分頁 `xuankong`，`paneXuankong()`）：九宮格（南方喺上）。每格顯示方位五行（後天八卦）、2026 流年飛星同化解建議、用家八宅本命卦嘅吉凶。撳格用 `showCell()` 原地更新；`renderLuoshu()` / `showCell()` 喺分頁唔喺畫面時會直接 return。八字分頁嘅「睇擺位」掣同頂部導覽「玄空飛星」都用 `openXuankong(cell)` 打開。
-- **2026 流年飛星**：一白入中，五黃在南、二黑在西北（`CELLS[].fs`，飛星內容喺 `STARS`）。**每年立春要更新**，同 `TAISUI_2026`、`sxYear`、`fsTitle`、`fsNote` 文字一齊改。
+- **流年內容自動轉年**：`flowYear()`（app.js）用 lunar.js 搵立春日，得出 `YEAR`；`applyYear()` 開站時填好文字入面嘅 `{Y}` `{NAME}` `{FROM}` `{TO}` `{STAR}`，並移動 `CELLS[].fs`（data.js 存一白入中時嘅位置）。太歲由 `taiSui()` 計，沖、害、破、刑優先過合。唔使再每年手動改，**新文字唔好寫死年份**。
 - **蓍草占**：完整大衍之數 49 根、十八變。3000 次模擬嘅比例接近傳統 1:5:7:3。
 - **梅花易數**：農曆年支 + 月 + 日 → 上卦；再加時支 → 下卦；總數除 6 → 動爻。有本卦、互卦、變卦同體用生剋。
 
@@ -107,7 +108,8 @@ tests/smoke.js        無頭測試
 ## 測試
 
 ```
-node tests/smoke.js
+node tests/smoke.js   # 每個分頁都出到結果
+node tests/rules.js   # 立春轉年、太歲、配水晶規則
 ```
 
 用假 DOM 喺 Node 跑晒每個分頁（中英兩邊），再試冇出生時間嘅情況，再用 400 個連續日子 × 12 個時辰跑晒所有跟日期計嘅分頁（約 1 分鐘），同埋檢查每個分頁都用統一配水晶規則。佢**唔會**測動畫同 canvas（龜甲），呢啲要喺真瀏覽器睇。改完任何 JS 都要跑一次。

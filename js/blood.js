@@ -80,11 +80,13 @@ const T4 = {
     bdAll: '48 型一覽（撳任何一格睇）',
     bdMine: '返去我嘅類型',
     bdInfoLabel: '48型人格係咩',
-    recWhy: (el, own, same) => `呢個結果對應「${el}」行，所以配${el}行手鏈同擺件；再加一條${own}行手鏈${same ? `（你八字最弱都係${same}行，所以揀生佢嘅${own}行）` : '，補你八字最弱嘅五行'}。`,
-    ovLead: e => `你嘅主要五行<span class="big">${e}</span>`,
-    ovSum: (n, k, e) => `${n} 種學說之中，有 ${k} 種指向「${e}」行，所以以${e}行水晶為主。撳下面任何一項可以睇返嗰個學說。`,
-    ovInfo: '每種學說計法同角度都唔同，所以講法唔一致係正常。呢度將每種用你出生資料計嘅學說，都換算成一個五行，再數邊個五行出現得最多，作為你嘅主要五行。每個分頁嘅水晶都用同一條規則：結果五行嘅手鏈同擺件，再加一條補你八字最弱五行嘅手鏈。抽牌、擲杯同問卷未答嘅唔計。',
-    ovNone: '未有足夠資料。',
+    recWhy: (el, own) => `呢個結果對應「${el}」行，所以配${el}行手鏈同擺件；再加一條${own}行手鏈，補你八字最弱嘅五行。`,
+    recNeed: (el, own) => `你八字最弱係「${el}」行，所以配${el}行手鏈同擺件；再加一條${own}行手鏈，因為${own}生${el}。`,
+    ovLead: e => `按你八字，建議補<span class="big">${e}</span>`,
+    ovFacts: { strong: '八字最旺', weak: '八字最弱' },
+    ovOther: '其他學說嘅象徵五行',
+    ovSum: (n, k, e) => `另外 ${n} 種學說之中，最多指向「${e}」（${k} 種）。呢個係性格象徵，同你八字有幾多${e}係兩回事。撳下面任何一項可以睇返嗰個學說。`,
+    ovInfo: '最旺同最弱係數你八字入面每個五行有幾多個字（冇出生時間就數六個字），水晶跟最弱嗰行配。如果幾行一樣少，先補排頭嗰行。其他學說嘅五行只係性格象徵，計法同角度各有不同，所以分開列出，唔會影響建議。生肖太歲、抽牌、占卜同未答完嘅問卷唔計。',
     bdInfo: '48型人格 = 12 星座 × 4 血型（A、B、O、AB）。星座按你填嘅出生日期計，血型喺上面揀。血型性格係日本流行嘅說法，冇科學根據；呢度嘅類型名同解說係本站原創，只作娛樂參考。'
   },
   en: {
@@ -96,11 +98,13 @@ const T4 = {
     bdAll: 'All 48 types (tap any square)',
     bdMine: 'Back to my type',
     bdInfoLabel: 'What are the 48 types?',
-    recWhy: (el, own, same) => `This reading points to ${el}, so you get a ${el} bracelet and ornament, plus a ${own} bracelet${same ? ` (your Bazi is also weakest in ${same}, so ${own}, which feeds it)` : ' for your weakest Bazi element'}.`,
-    ovLead: e => `Your main element<span class="big">${e}</span>`,
-    ovSum: (n, k, e) => `Of ${n} systems, ${k} point to ${e}, so ${e} crystals come first. Tap any item below to open that reading.`,
-    ovInfo: 'Each system works from a different angle, so their readings naturally differ. Here every system that uses your birth details is turned into one element, and the element that comes up most is your main element. Every tab picks crystals the same way: a bracelet and ornament for the reading’s element, plus a bracelet for your weakest Bazi element. Card draws, oracles and unanswered questionnaires are left out.',
-    ovNone: 'Not enough information yet.',
+    recWhy: (el, own) => `This reading points to ${el}, so you get a ${el} bracelet and ornament, plus a ${own} bracelet for your weakest Bazi element.`,
+    recNeed: (el, own) => `${el} is weakest in your Bazi, so you get a ${el} bracelet and ornament, plus a ${own} bracelet because ${own} feeds ${el}.`,
+    ovLead: e => `From your Bazi, the element to add is<span class="big">${e}</span>`,
+    ovFacts: { strong: 'Strongest in Bazi', weak: 'Weakest in Bazi' },
+    ovOther: 'Symbolic elements in the other systems',
+    ovSum: (n, k, e) => `Of the other ${n} systems, most point to ${e} (${k}). This describes character symbolically; it is not how much ${e} your Bazi holds. Tap any item to open that reading.`,
+    ovInfo: 'Strongest and weakest come from counting how many Bazi characters belong to each element (six characters if the birth time is unknown). Crystals follow the weakest; if several are equally low, the first is added first. The other systems use elements only as character symbols, from different angles, so they are listed separately and do not change the advice. Tai Sui, card draws, oracles and unfinished questionnaires are left out.',
     bdInfo: '48 types = 12 star signs × 4 blood types (A, B, O, AB). Your star sign comes from the birth date you entered; pick your blood type above. Blood-type personality is a popular Japanese idea with no scientific basis. The type names and texts here are written for this site and are for fun only.'
   }
 };
@@ -142,7 +146,7 @@ function wireTips(pane) {
   const tips = [...pane.querySelectorAll('.info-wrap')];
   const close = w => { w.querySelector('.info-pop').hidden = true; w.querySelector('.info').setAttribute('aria-expanded', 'false'); };
   tips.forEach(w => {
-    const btn = w.querySelector('.info'), pop = w.querySelector('.info-pop'); let hideT = null;
+    const btn = w.querySelector('.info'), pop = w.querySelector('.info-pop'); let hideT = null, hover = false;
     const show = () => {
       clearTimeout(hideT); tips.forEach(o => o !== w && close(o));
       pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
@@ -151,8 +155,10 @@ function wireTips(pane) {
       if (over > 0) pop.style.left = (cur - Math.min(over, r.left - 12)) + 'px';
       else if (under > 0) pop.style.left = (cur + under) + 'px';
     };
-    w.addEventListener('mouseenter', show); w.addEventListener('mouseleave', () => { hideT = setTimeout(() => close(w), 250); });
-    btn.onclick = e => { e.stopPropagation(); if (pop.hidden) show(); else close(w); };
+    // Real mouse only: a tap also fires mouseenter, which would open the box just before the click closed it.
+    w.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hover = true; show(); } });
+    w.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hover = false; hideT = setTimeout(() => close(w), 250); } });
+    btn.onclick = e => { e.stopPropagation(); if (hover || pop.hidden) show(); else close(w); };
   });
   pane.onclick = () => tips.forEach(close);
 }

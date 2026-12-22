@@ -21,7 +21,7 @@ const T = {
   tabs:{bazi:'八字五行',zodiac:'星座',sx:'生肖太歲',tarot:'塔羅',today:'今日運勢'},
   shopTitle:'選購',shopText:'每件貨附 QR 卡，掃描即開返呢件貨嘅身分頁：五行、擺位、保養同批次。',
   all:'全部',bracelet:'手鏈',ornament:'擺件',elAll:'五行不限',
-  placeTitle:'擺件擺邊個方位',placeText:'玄空飛星派：撳九宮格任何一格，睇嗰個方位屬咩五行（後天八卦）、2026 年飛星落喺邊，同埋係咪你本命卦嘅吉方。',
+  placeTitle:'擺件擺邊個方位',placeText:'玄空飛星派：撳九宮格任何一格，睇嗰個方位屬咩五行（後天八卦）、{Y} 年飛星落喺邊，同埋係咪你本命卦嘅吉方。',
   compass:'依傳統羅盤畫法，南方喺上。用手機指南針企喺屋中間對方位。',
   foot1:'水晶、八字、星座、生肖同塔羅內容屬傳統文化同娛樂參考，唔係醫療、投資或財運保證。',
   foot2:'示範網站：貨品、價錢、批次資料均為例子，正式上線前需換成實際貨源資料。',
@@ -43,10 +43,10 @@ const T = {
   zFacts:{range:'日期',el:'象',ruler:'性格關鍵字'},
   zNote:'星座以太陽星座計，生日喺星座交界日子嘅朋友可能屬隔籬星座。',
   sxLead:(n,a)=>`${n?n+'屬':'你屬'}<span class="big">${a}</span>`,
-  sxYear:'2026 丙午馬年（2026年2月4日至2027年2月3日）',
-  sxFacts:{rel:'2026 同太歲',ally:'三合貴人',pair:'六合貴人'},
-  sxRel:{zhi:'值太歲（本命年）',chong:'沖太歲',hai:'害太歲',po:'破太歲',sanhe:'三合，有助力',liuhe:'六合，有助力',none:'無直接沖合'},
-  sxAdvice:{bad:'傳統建議今年行事低調啲，配戴黑曜石或白水晶護身，擺件可擺大門附近。',good:'今年有太歲助力，可以主動爭取機會，配黃水晶或鈦晶寓意聚財。',none:'今年同太歲無直接關係，按八字最弱嘅五行揀水晶就得。'},
+  sxYear:'{Y} {NAME}（{FROM}至{TO}）',
+  sxFacts:{rel:'{Y} 同太歲',ally:'三合貴人',pair:'六合貴人'},
+  sxRel:{zhi:'值太歲（本命年）',chong:'沖太歲',hai:'害太歲',po:'破太歲',xing:'刑太歲',sanhe:'三合，有助力',liuhe:'六合，有助力',none:'無直接沖合'},
+  sxAdvice:{bad:'傳統建議今年行事低調啲，配戴下面嘅水晶護身，擺件可擺大門附近。',good:'今年有太歲助力，可以主動爭取機會，配下面嘅水晶寓意順勢而上。',none:'今年同太歲無直接關係，按八字最弱嘅五行揀水晶就得。'},
   tQ:'心中問題（可留空）',tQPh:'例如：今年應唔應該轉工？',tDraw:'洗牌抽三張',tPos:['過去','現在','未來'],up:'正位',rev:'逆位',
   tHint:'集中諗住你嘅問題再抽。已經幫你抽咗一次示範。',
   tSum:(q)=>q?`關於「${q}」：`:'',
@@ -56,9 +56,9 @@ const T = {
   todayFacts:{color:'幸運色',num:'幸運數字',dir:'吉方'},
   todayNote:'今日運勢由你嘅日主同今日日柱五行推算，再加隨機成份，純屬娛樂，每日更新。',
   cellLabel:e=>`屬${e}`,cellTitle:(d,e)=>`${d}方・屬${e}`,
-  pdl:{color:'適合顏色',meaning:'寓意',items:'本店擺件',star:'2026 飛星',cure:'傳統建議'},none:'暫時冇，可查詢訂貨',
+  pdl:{color:'適合顏色',meaning:'寓意',items:'本店擺件',star:'{Y} 飛星',cure:'傳統建議'},none:'暫時冇，可查詢訂貨',
   cellFit:'呢個方位屬你八字最弱嘅五行，最適合擺水晶補足。',
-  fsTitle:'2026 流年飛星：一白入中',fsNote:'飛星每年立春轉換，以下適用於 2026年2月4日至2027年2月3日。',
+  fsTitle:'{Y} 流年飛星：{STAR}入中',fsNote:'飛星每年立春轉換，以下適用於 {FROM}至{TO}。',
   elName:e=>e, sep:'、'
  },
  en:{
@@ -70,7 +70,7 @@ const T = {
   tabs:{bazi:'Bazi',zodiac:'Star sign',sx:'Chinese zodiac',tarot:'Tarot',today:'Today'},
   shopTitle:'Shop',shopText:'Every piece comes with a QR card. Scan it to open that piece’s own page: element, placement, care and batch.',
   all:'All',bracelet:'Bracelets',ornament:'Ornaments',elAll:'Any element',
-  placeTitle:'Where to place an ornament',placeText:'Xuan Kong flying stars: tap any square to see its element, where the 2026 stars fall, and whether it is a good direction for your Kua.',
+  placeTitle:'Where to place an ornament',placeText:'Xuan Kong flying stars: tap any square to see its element, where the {Y} stars fall, and whether it is a good direction for your Kua.',
   compass:'Drawn the traditional way, with south at the top. Stand at the centre of your home and use your phone’s compass.',
   foot1:'Crystal, Bazi, zodiac and tarot content is cultural tradition and entertainment. It is not medical, investment or financial advice.',
   foot2:'Demo site: products, prices and batch details are examples, to be replaced with real stock before launch.',
@@ -92,10 +92,10 @@ const T = {
   zFacts:{range:'Dates',el:'Element',ruler:'Keywords'},
   zNote:'Based on your sun sign. If you were born on a cusp day you may belong to the neighbouring sign.',
   sxLead:(n,a)=>`${n?n+' was':'You were'} born in the year of the<span class="big">${a}</span>`,
-  sxYear:'2026, Year of the Fire Horse (4 Feb 2026 to 3 Feb 2027)',
-  sxFacts:{rel:'Relation to 2026',ally:'Trine allies',pair:'Best match'},
-  sxRel:{zhi:'Your own year (clash with Tai Sui)',chong:'Direct clash with Tai Sui',hai:'Harm with Tai Sui',po:'Break with Tai Sui',sanhe:'Trine harmony, supported',liuhe:'Six harmony, supported',none:'No direct clash or harmony'},
-  sxAdvice:{bad:'Tradition suggests keeping a low profile this year. Wear obsidian or clear quartz for protection and place an ornament near the front door.',good:'The year supports you, so reach for opportunities. Citrine or rutilated quartz is associated with gathering wealth.',none:'The year neither clashes nor helps. Choose crystals for your weakest Bazi element.'},
+  sxYear:'{Y}, {NAME} ({FROM} to {TO})',
+  sxFacts:{rel:'Relation to {Y}',ally:'Trine allies',pair:'Best match'},
+  sxRel:{zhi:'Your own year (clash with Tai Sui)',chong:'Direct clash with Tai Sui',hai:'Harm with Tai Sui',po:'Break with Tai Sui',xing:'Punishment with Tai Sui',sanhe:'Trine harmony, supported',liuhe:'Six harmony, supported',none:'No direct clash or harmony'},
+  sxAdvice:{bad:'Tradition suggests keeping a low profile this year. Wear the crystals below for protection and place an ornament near the front door.',good:'The year supports you, so reach for opportunities. The crystals below are associated with riding that momentum.',none:'The year neither clashes nor helps. Choose crystals for your weakest Bazi element.'},
   tQ:'Your question (optional)',tQPh:'e.g. Should I change jobs this year?',tDraw:'Shuffle and draw three',tPos:['Past','Present','Future'],up:'Upright',rev:'Reversed',
   tHint:'Hold your question in mind as you draw. A sample draw is already shown.',
   tSum:(q)=>q?`On “${q}”:`:'',
@@ -105,9 +105,9 @@ const T = {
   todayFacts:{color:'Lucky colour',num:'Lucky number',dir:'Lucky direction'},
   todayNote:'Worked out from your Day Master and today’s day pillar, plus a little chance. For fun only; it changes daily.',
   cellLabel:e=>EL_EN[e],cellTitle:(d,e)=>`${d} · ${EL_EN[e]}`,
-  pdl:{color:'Colours',meaning:'Meaning',items:'Our ornaments',star:'2026 star',cure:'Tradition suggests'},none:'None in stock, available to order',
+  pdl:{color:'Colours',meaning:'Meaning',items:'Our ornaments',star:'{Y} star',cure:'Tradition suggests'},none:'None in stock, available to order',
   cellFit:'This direction carries your weakest element, so it is the best spot for a balancing crystal.',
-  fsTitle:'2026 flying stars: One White in the centre',fsNote:'Flying stars move each year at the start of spring. These apply from 4 Feb 2026 to 3 Feb 2027.',
+  fsTitle:'{Y} flying stars: {STAR} in the centre',fsNote:'Flying stars move each year at the start of spring. These apply from {FROM} to {TO}.',
   elName:e=>EL_EN[e], sep:', '
  }
 };
@@ -185,8 +185,8 @@ const ZODIAC = [
 ];
 const ZODIAC_EL_ZH = {風:'風象',水:'水象',火:'火象',土:'土象'};
 
-/* 2026 丙午 relations, keyed by birth-year branch index */
-const TAISUI_2026 = {6:'zhi',0:'chong',1:'hai',3:'po',2:'sanhe',10:'sanhe',7:'liuhe'};
+/* 太歲 relations by branch index; taiSui() in app.js compares the birth year with the current year. */
+const PO = [[0,9],[1,4],[2,11],[3,6],[5,8],[7,10]], XING = [[0,3],[2,5,8],[1,7,10]];
 const SANHE = [[8,0,4],[11,3,7],[2,6,10],[5,9,1]];
 const LIUHE = {0:1,1:0,2:11,11:2,3:10,10:3,4:9,9:4,5:8,8:5,6:7,7:6};
 
@@ -216,7 +216,7 @@ const TAROT = [
  {n:'XXI',sym:'◎',zh:'世界',en:'The World',up:['完成、圓滿','Completion and fulfilment'],rv:['差少少未完成','Not quite finished'],rec:'D04'}
 ];
 
-/* 九宮, south on top. fs = 2026 flying star. */
+/* 九宮, south on top. fs = flying star when 1 White is in the centre; applyYear() shifts it to the current year. */
 const STARS = {
  1:{zh:'一白貪狼',en:'1 White',good:true,mzh:'人緣、桃花、升遷',men:'Popularity, romance, promotion',czh:'保持整潔明亮，可擺白水晶。',cen:'Keep it bright and tidy; clear quartz suits it.',rec:'D02'},
  2:{zh:'二黑病符',en:'2 Black',good:false,mzh:'傳統主健康欠佳',men:'Traditionally linked to poor health',czh:'傳統用金屬物化解，可擺白水晶簇，少喺此位久坐。',cen:'Traditionally countered with metal; a clear quartz cluster suits it. Avoid sitting here for long.',rec:'D02'},

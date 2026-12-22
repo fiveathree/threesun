@@ -24,6 +24,9 @@ for (const L of ['zh', 'en']) {
     const h = els.pane.innerHTML, bad = !h || h.includes('class="warn"');
     if (bad) fails++;
     if (h.includes('class="recs"') && !h.includes('recs-why')) { fails++; console.log('FAIL', L, tb, 'crystals not using the shared rule'); }
+    const items = (h.match(/data-open="[BD]\d+"><svg/g) || []).length;
+    if (h.includes('class="recs"') && items !== 3) { fails++; console.log('FAIL', L, tb, `shows ${items} crystals, should be 3: check crystalsFor()`); }
+    if (/\{(Y|NAME|FROM|TO|STAR)\}/.test(h)) { fails++; console.log('FAIL', L, tb, 'unfilled year placeholder: check applyYear()'); }
     console.log(bad ? 'FAIL' : ' ok ', L, tb.padEnd(8), '|', strip(h).slice(0, 110));
   }
 }
