@@ -103,7 +103,8 @@ function crystalsFor(el, leadId) {
     return all[hash(`${profile.y}-${profile.m}-${profile.d}|${e}`) % all.length].id;
   };
   const nm = t('elName'), why = pickEl === el ? t('recNeed')(nm(el), nm(own)) : t('recWhy')(nm(el), nm(own));
-  return recList([of(el, '手鏈'), of(own, '手鏈'), of(el, '擺件')]).replace('</h4>', `</h4><p class="recs-why">${why}</p>`);
+  return recList([of(el, '手鏈'), of(own, '手鏈'), of(el, '擺件')]).replace('</h4>', `</h4><p class="recs-why">${why}${ownBirth ? '' : ' ' + t('recDemo')}</p>`)
+    .replace(/<\/div><\/div>$/, `</div><button type="button" class="btn ghost" data-shop="${el}">${t('seePicks')(el)}</button></div>`);
 }
 function wireOpen(root) { root.querySelectorAll('[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); openPassport(a.dataset.open); }); }
 const block = (el, html) => `<div class="el-${el} stack">${html}</div>`;
@@ -203,6 +204,10 @@ function chartData() {
   const weak = ELS.filter(e => count[e] === min);
   return { p, count, weak, dmEl: ST_EL[p[2][0]] };
 }
+function barsOf(count) {
+  const max = Math.max(...ELS.map(e => count[e]), 1);
+  return ELS.map(e => `<div class="bar el-${e}"><b>${t('elName')(e)}</b><div class="track"><div class="fill" style="width:${count[e] / max * 100}%"></div></div><span>${count[e]}</span></div>`).join('');
+}
 function glyph(ch, py, el) { return `<div class="glyph el-${el}">${ch}<i>${isEn() ? py + ' · ' + EL_EN[el] : el}</i></div>`; }
 function paneBazi(c) {
   const labels = t('pillars'), nm = t('elName');
@@ -210,15 +215,14 @@ function paneBazi(c) {
     if (!x) return `<div class="pillar off"><small>${labels[i]}</small><div class="glyph">？<i>${t('unknown')}</i></div><div class="glyph">？<i>${t('unknown')}</i></div></div>`;
     return `<div class="pillar"><small>${labels[i]}</small>${glyph(ST[x[0]], ST_PY[x[0]], ST_EL[x[0]])}${glyph(BR[x[1]], BR_PY[x[1]], BR_EL[x[1]])}</div>`;
   }).join('');
-  const total = Object.values(c.count).reduce((a, b) => a + b, 0), max = Math.max(...Object.values(c.count), 1);
-  const bars = ELS.map(e => `<div class="bar el-${e}"><b>${nm(e)}</b><div class="track"><div class="fill" style="width:${c.count[e] / max * 100}%"></div></div><span>${c.count[e]}</span></div>`).join('');
+  const total = Object.values(c.count).reduce((a, b) => a + b, 0);
   const missing = ELS.filter(e => c.count[e] === 0);
   const dm = isEn() ? `${ST[c.p[2][0]]} ${ST_PY[c.p[2][0]]}` : ST[c.p[2][0]];
   return `<div class="chart">
     <div class="pillars">${pillars}</div>
-    <div class="bars">${bars}</div>
+    <div class="bars">${barsOf(c.count)}</div>
     <div class="verdict">${t('verdict')(profile.name, dm, nm(c.dmEl), total, missing.map(nm), c.weak.map(nm), info(pickEl))}
-      <div class="row"><button class="btn" type="button" id="seePicks">${t('seePicks')(pickEl)}</button><button class="btn ghost" type="button" id="seePlace">${t('seePlace')}</button></div>
+      <div class="row"><button class="btn ghost" type="button" id="seePlace">${t('seePlace')}</button></div>
     </div></div>${crystalsFor(pickEl)}`;
 }
 
@@ -501,7 +505,7 @@ function panePalm() {
    生肖 is left out because its element is this year's remedy, not the person's own. */
 const OV_KEYS = ['ziwei','life','nine','stone','astro','xiu','qizheng','vedic','maya','blood','hd','kua','mbti','ennea'];
 function paneOverview(c) {
-  const P = paneMap(c), got = [], nm = t('elName');
+  const P = paneMap(c), got = [], nm = t('elName'), inf = info(pickEl);
   OV_KEYS.forEach(k => {
     if (k === 'mbti' && ans16.some(a => a == null) || k === 'ennea' && !enPick.length || k === 'blood' && !bdPicked || k === 'qizheng' && profile.hh == null) return;
     lastEl = null; P[k]();
@@ -511,11 +515,12 @@ function paneOverview(c) {
   const strong = ELS.filter(e => c.count[e] === most).sort((a, b) => (b === season) - (a === season));   // tie: the birth month's element is the stronger
   const cnt = {}; ELS.forEach(e => cnt[e] = got.filter(g => g[1] === e).length);
   const max = Math.max(...ELS.map(e => cnt[e])), tops = ELS.filter(e => cnt[e] === max).map(nm).join(t('sep'));
-  const bars = ELS.map(e => `<div class="bar el-${e}"><b>${nm(e)}</b><div class="track"><div class="fill" style="width:${cnt[e] / max * 100}%"></div></div><span>${cnt[e]}</span></div>`).join('');
   const list = got.map(([k, e]) => `<button type="button" class="chip ov-item el-${e}" data-goto="${k}"><i></i>${t('tabs')[k]} · ${nm(e)}</button>`).join('');
   return block(pickEl, `<p class="lead">${t('ovLead')(nm(pickEl))}${infoTip(t('whatIs'), t('ovInfo'))}</p>
-    <div class="facts">${fact(t('ovFacts').strong, `${strong.map(nm).join(t('sep'))} · ${most}/${total}`)}${fact(t('ovFacts').weak, `${c.weak.map(nm).join(t('sep'))} · ${c.count[pickEl]}/${total}`)}</div>`) + crystalsFor(pickEl) +
-    `<div class="stack"><h4 class="mini">${t('ovOther')}</h4><p style="margin:0">${t('ovSum')(got.length, max, tops)}</p><div class="bars">${bars}</div><div class="filters">${list}</div></div>`;
+    <p style="margin:0">${t('ovMean')(nm(pickEl), inf.meaning)}</p>
+    <div class="facts">${fact(t('ovFacts').weak, `${c.weak.map(nm).join(t('sep'))} · ${c.count[pickEl]}/${total}`)}${fact(t('ovFacts').strong, `${strong.map(nm).join(t('sep'))} · ${most}/${total}`)}${fact(t('ovFacts').color, inf.color)}${fact(t('ovFacts').dir, inf.dir)}</div>
+    <div><h4 class="mini">${t('ovCount')}</h4><div class="bars">${barsOf(c.count)}</div></div>
+    <details class="more"><summary>${t('ovOther')}</summary><p>${t('ovSum')(got.length, max, tops)}</p><div class="bars">${barsOf(cnt)}</div><div class="filters">${list}</div></details>`) + crystalsFor(pickEl);
 }
 
 /* ---------- pane router ---------- */
@@ -530,9 +535,12 @@ function renderPane() {
   const refocus = inPane && (f.id ? '#' + f.id : Object.entries(f.dataset).map(([k, v]) => `[data-${k}="${v}"]`).join(''));
   const P = paneMap(c);
   try { pane.innerHTML = P[tab](); } catch (err) { pane.innerHTML = `<p class="warn">${esc(err.message)}</p>`; console.error(err); }
+  const recs = pane.querySelector('.recs');   // crystals sit beside the reading on a PC and under it on a phone
+  $('picks').replaceChildren(...(recs ? [recs] : []));
+  wireOpen($('picks'));
+  $('picks').querySelectorAll('[data-shop]').forEach(b => b.onclick = () => openShop(b.dataset.shop));
   wireOpen(pane);
   const on = (id, fn, ev = 'onclick') => { const el = $(id); if (el) el[ev] = fn; };
-  on('seePicks', () => { setEl(pickEl); $('shop').scrollIntoView({ behavior: 'smooth' }); });
   on('seePlace', () => openXuankong(CELLS.find(x => x.el === pickEl)));
   on('tqForm', e => { e.preventDefault(); const q = $('tq').value; drawTarot(); renderPane(); $('tq').value = q; }, 'onsubmit');
   on('nmForm', e => { e.preventDefault(); nameIn = { sur: $('nmSur').value, given: $('nmGiven').value }; renderPane(); }, 'onsubmit');
@@ -550,15 +558,18 @@ function renderPane() {
 /* ---------- shop ---------- */
 function setEl(e) { fEl = e; document.querySelectorAll('[data-el]').forEach(b => b.setAttribute('aria-pressed', b.dataset.el === e)); renderGrid(); }
 function renderGrid() {
-  const list = PRODUCTS.filter(p => (fType === 'all' || p.type === fType) && (fEl === 'all' || p.el === fEl));
+  const mine = p => ownBirth && p.el === pickEl;
+  const list = PRODUCTS.filter(p => (fType === 'all' || p.type === fType) && (fEl === 'all' || p.el === fEl)).sort((a, b) => mine(b) - mine(a));
   const g = $('grid');
   if (!list.length) { g.innerHTML = `<p class="empty">${t('empty')}</p>`; return; }
-  g.innerHTML = list.map(p => `<button class="card el-${p.el}${p.el === pickEl ? ' pick' : ''}" data-id="${p.id}">
+  g.innerHTML = list.map(p => `<button class="card el-${p.el}${mine(p) ? ' pick' : ''}" data-id="${p.id}">
     <div class="pic">${drawProduct(p)}</div>
     <div class="meta"><div class="top"><span>${L(p).size}</span><span class="tag">${t('elName')(p.el)}</span></div>
-    <h3>${L(p).name}</h3><div class="price">${fmt(p.price)}</div>${p.el === pickEl ? `<span class="pickmark">${t('fits')}</span>` : ''}</div></button>`).join('');
+    <h3>${L(p).name}</h3><div class="price">${fmt(p.price)}</div>${mine(p) ? `<span class="pickmark">${t('fits')}</span>` : ''}</div></button>`).join('');
   g.querySelectorAll('.card').forEach(c => c.onclick = () => openPassport(c.dataset.id));
 }
+
+function openShop(e) { setEl(e); $('shop').scrollIntoView({ behavior: 'smooth' }); }
 
 /* ---------- product page ---------- */
 const overlay = $('overlay'), pp = $('passport');
@@ -621,8 +632,7 @@ function paneXuankong() {
 }
 function openXuankong(cell) {
   if (cell) curCell = cell;
-  tab = 'xuankong'; renderTabs(); renderPane();
-  $('bazi').scrollIntoView({ behavior: 'smooth' });
+  showResults('xuankong');
 }
 function renderLuoshu() {
   if (!$('luoshu')) return;
@@ -667,39 +677,74 @@ function renderWho() {
   $('who').innerHTML = `<b>${t(ownBirth ? 'whoOwn' : 'whoDemo')}</b><span>${bits.join(isEn() ? ' · ' : '・')}</span>`;
   $('who').className = ownBirth ? 'who' : 'who demo';
   $('clearBirth').hidden = !ownBirth;
+  $('editBirth').textContent = t(ownBirth ? 'editOwn' : 'editDemo');
+}
+/* Two screens: 'start' (form, quick readings) and 'result'. The shop stays under both. */
+let opened = false;
+function setView(v) {
+  $('page').setAttribute('data-view', v);
+  $('backResult').hidden = !ownBirth && !opened;
+  if (v === 'result') renderTabs();   // the strip can only be measured once it is visible
+  if (matchMedia('(max-width:760px)').matches && v === 'result') $('bazi').scrollIntoView(); else scrollTo(0, 0);
+}
+function showResults(k) { opened = true; tab = k; renderTabs(); renderPane(); setView('result'); }
+/* The sample chart feeds the readings, but the form itself starts empty. */
+function useSample() {
+  ownBirth = opened = false; profile = readProfile();
+  $('bdate').value = $('btime').value = '';
+}
+function renderRing() {
+  const C = 220, R = 168, step = 2 * Math.PI / 21.5;
+  $('ring').innerHTML = `<svg viewBox="0 0 440 440"><defs><radialGradient id="bead" cx="34%" cy="28%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient></defs>` +
+    ELS.map((e, i) => {
+      const mid = i / 5 * 2 * Math.PI - Math.PI / 2, at = (a, r) => [C + r * Math.cos(a), C + r * Math.sin(a)];
+      const beads = [-1.5, -.5, .5, 1.5].map(k => { const [x, y] = at(mid + k * step, R); return `<circle cx="${x}" cy="${y}" r="24" fill="var(--c)"/><circle cx="${x}" cy="${y}" r="24" fill="url(#bead)"/>`; }).join('');
+      const [x, y] = at(mid, 112);
+      return `<g class="arc el-${e}" data-ring="${e}" role="button" tabindex="0" aria-label="${t('seePicks')(e)}">${beads}<text x="${x}" y="${y}" class="${isEn() ? 'en' : ''}">${t('elName')(e)}</text></g>`;
+    }).join('') + `<text x="220" y="212" class="hint">${t('ring')[0]}</text><text x="220" y="236" class="hint">${t('ring')[1]}</text></svg>`;
+  $('ring').querySelectorAll('[data-ring]').forEach(g => {
+    g.onclick = () => openShop(g.dataset.ring);
+    g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openShop(g.dataset.ring); } };
+  });
 }
 
 /* ---------- boot ---------- */
-function refresh() { profile = readProfile() || profile; renderWho(); renderPane(); renderGrid(); }
+function refresh() { renderWho(); renderPane(); renderGrid(); }
 $('birthForm').addEventListener('submit', e => {
   e.preventDefault();
   saveJSON('wx-birth', { ...Object.fromEntries(BIRTH_IDS.map(id => [id, $(id).value])), notime: $('bnotime').checked });
-  ownBirth = true; stView = bdView = z48View = null;   // these hold a type the reader browsed to, not their own
-  refresh();
-  if (matchMedia('(max-width:760px)').matches) $('groups').scrollIntoView({ behavior: 'smooth' });   // results sit below the form on phones
+  profile = readProfile(); ownBirth = true;
+  stView = bdView = z48View = null;   // these hold a type the reader browsed to, not their own
+  if (!opened) tab = 'overview', grp = 'start';
+  opened = true; refresh(); setView('result');
 });
 $('clearBirth').addEventListener('click', () => {
   try { localStorage.removeItem('wx-birth'); } catch (e) {}
-  ownBirth = false; stView = bdView = z48View = null; $('birthForm').reset(); $('btime').disabled = false; refresh();
+  stView = bdView = z48View = null; $('birthForm').reset(); $('btime').disabled = false; useSample(); refresh(); setView('start');
 });
 $('bnotime').addEventListener('change', () => { $('btime').disabled = $('bnotime').checked; });
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
   lang = b.dataset.lang; try { localStorage.setItem('wx-lang', lang); } catch (e) {}
-  applyStatic(); refresh(); if (openId) showPassport(openId);
+  applyStatic(); renderRing(); refresh(); if (openId) showPassport(openId);
 });
 applyYear();
 $('bdate').max = todayISO();
 applyStatic();
 restoreBirth();
-profile = readProfile();
-renderWho();
+if (ownBirth) profile = readProfile(); else useSample();
+renderRing(); renderWho();
 drawTarot(); oracleInit();
 renderPane();
 curCell = CELLS.find(c => c.el === pickEl) || CELLS[4];
 renderGrid();
 $('navPlace').addEventListener('click', e => { e.preventDefault(); openXuankong(); });
+$('navBazi').addEventListener('click', e => { e.preventDefault(); setView(ownBirth || opened ? 'result' : 'start'); });
+$('editBirth').addEventListener('click', () => { setView('start'); $('bdate').focus(); });
+$('backResult').addEventListener('click', () => setView('result'));
+document.querySelectorAll('[data-quick]').forEach(b => b.onclick = () => showResults(b.dataset.quick));
+if (ownBirth) setView('result');
 $('tabs').addEventListener('keydown', e => {
-  const L = GROUPS[grp], i = L.indexOf(tab), to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: L.length - 1 }[e.key];
+  const L = GROUPS[grp], i = L.indexOf(tab), to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: L.length - 1 }[e.key];
   if (to == null) return;
   e.preventDefault(); tab = L[mod(to, L.length)]; renderTabs(); renderPane();
 });

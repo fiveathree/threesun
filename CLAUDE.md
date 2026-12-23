@@ -64,6 +64,8 @@ tests/rules.js        轉年同配水晶規則測試
   - 風水 `kua xuankong almanac today`
   - 相學 `palm`
 - **加新分頁**：寫 `paneXxx()` 回傳 HTML string → 加入 `renderPane()` 嘅 `P` map（或者 `oracles.js` 嘅 `ORACLE_PANES`）→ 要綁事件就加 `ORACLE_WIRE[key] = pane => {...}` → `T.zh.tabs` / `T.en.tabs` 加名 → 加入 `GROUPS`。
+- **兩個畫面**：`#page[data-view]` 係 `start`（表格、唔填生日嘅占卜、五行手鏈圈）或者 `result`（結果），用 `setView()` / `showResults(分頁)` 切換，選購永遠喺下面。新客首屏只做一件事：填生日，**唔好自動顯示示範結果**。
+- **結果版面**：PC 係三欄（推算清單、內容、水晶），960px 以下水晶排喺內容下面，760px 以下清單變橫列。`renderPane()` 會將 `.recs` 搬去 `#picks`，所以各分頁照舊用 `crystalsFor()` 收尾就得。改版後要睇 1440×900 首屏有冇同時見到答案同三件水晶。
 - **出生資料**：撳「開始推算」先存入 `localStorage` `wx-birth`，只喺用家瀏覽器。`#who` 一行標明「示範」定「你嘅資料」。換資料要清走 `stView`、`bdView`、`z48View`；加新嘅「瀏覽緊邊格」狀態要一齊加入去。
 - **貨品網址**：`#CR-B09` 直接打開貨品頁，QR 卡就用呢個網址。開關貨品頁一律改網址，由 `syncProduct()` 顯示。
 - **稱呼**喺 `readProfile()` 已經 `esc()`，其他地方唔好再 esc。

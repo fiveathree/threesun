@@ -6,7 +6,7 @@ const R = path.join(__dirname, '..', 'js') + '/';
 const vals = { bdate: '1986-03-15', btime: '10:00', bgender: 'f', bplace: 'khh', bname: '' };
 const els = {};
 const mk = id => ({ id, innerHTML: '', value: vals[id] ?? '', checked: false, disabled: false, hidden: true, className: '', textContent: '', placeholder: '',
-  setAttribute() {}, querySelectorAll: () => [], querySelector: sel => sel === '#shell' ? null : mk(sel), addEventListener() {}, focus() {}, scrollIntoView() {} });
+  setAttribute() {}, replaceChildren() {}, querySelectorAll: () => [], querySelector: sel => sel === '#shell' ? null : mk(sel), addEventListener() {}, matchMedia: () => ({ matches: false }), scrollTo() {}, focus() {}, scrollIntoView() {} });
 const doc = { documentElement: {}, title: '', getElementById: id => els[id] || (els[id] = mk(id)), querySelectorAll: () => [], addEventListener() {} };
 const ctx = { document: doc, location: { hash: '' }, addEventListener() {}, localStorage: { getItem: () => null, setItem() {} }, navigator: {}, console, setTimeout };
 ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);

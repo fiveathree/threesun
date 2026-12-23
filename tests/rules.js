@@ -3,7 +3,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path'), assert = r
 const root = path.join(__dirname, '..');
 const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
 function load(nowIso) {
-  const els = {}, mk = id => ({ id, value: { bdate: '1986-03-15', btime: '10:00', bgender: 'f', bplace: 'khh' }[id] || '', innerHTML: '', hidden: true, setAttribute() {}, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] });
+  const els = {}, mk = id => ({ id, value: { bdate: '1986-03-15', btime: '10:00', bgender: 'f', bplace: 'khh' }[id] || '', innerHTML: '', hidden: true, setAttribute() {}, addEventListener() {}, matchMedia: () => ({ matches: false }), scrollTo() {}, querySelector: () => null, replaceChildren() {}, querySelectorAll: () => [] });
   const ctx = { console, setTimeout, navigator: {}, location: { hash: '' }, addEventListener() {}, localStorage: { getItem: () => null, setItem() {} },
     document: { documentElement: {}, getElementById: id => els[id] || (els[id] = mk(id)), querySelectorAll: () => [], addEventListener() {} } };
   ctx.window = ctx; vm.createContext(ctx);
@@ -39,7 +39,7 @@ assert.deepEqual(never, [], 'products that are never recommended: ' + never);
 for (let m = 1; m <= 12; m++) assert.equal(now(`stView = ${m}; paneStone().match(/data-open=/g).length`), 3, 'birthstone month ' + m);
 
 // A typed name must never become live HTML.
-assert.ok(!now(`$('bname').value = '<img src=x onerror=1>'; profile = readProfile(); paneMap(chartData()).life()`).includes('<img'), 'name is not escaped: use esc() in readProfile()');
+assert.ok(!now(`$('bdate').value = '1986-03-15'; $('bname').value = '<img src=x onerror=1>'; profile = readProfile(); paneMap(chartData()).life()`).includes('<img'), 'name is not escaped: use esc() in readProfile()');
 // Blood type changes the crystals.
 assert.equal(JSON.parse(now(`JSON.stringify([...new Set(BLOOD_TYPES.map(b => { bdType = b; bdView = null; return paneBlood().match(/data-open="\\w+"/)[0]; }))])`)).length, 4, 'each blood type needs its own crystals');
 // index.html shows the same Chinese text before the scripts load.

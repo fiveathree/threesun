@@ -26,7 +26,7 @@ img{max-width:100%}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.65;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
-.wrap{max-width:1080px;margin:0 auto}
+.wrap{max-width:1240px;margin:0 auto}
 h1,h2,h3{font-family:var(--display);font-weight:700;text-wrap:balance;margin:0;line-height:1.25}
 a{color:var(--accent)}
 button,input,select{font:inherit;color:inherit}
@@ -35,7 +35,7 @@ button,input,select{font:inherit;color:inherit}
 .el-土{--c:var(--earth);--cb:var(--earth-bg)} .el-金{--c:var(--metal);--cb:var(--metal-bg)}
 .el-水{--c:var(--water);--cb:var(--water-bg)}
 
-header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 16px;padding-block:20px 14px;border-bottom:1px solid var(--line)}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding-block:18px 14px;border-bottom:1px solid var(--line)}
 .brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;min-width:0}
 .brand h1{font-size:28px;letter-spacing:.08em;line-height:1.2}
 .brand span{color:var(--muted);font-size:13px;letter-spacing:.12em}
@@ -43,17 +43,38 @@ nav.top{display:flex;gap:18px;font-size:14px}
 nav.top a{text-decoration:none;color:var(--muted)} nav.top a:hover{color:var(--ink)}
 .demo-flag{font-size:12px;color:var(--muted);background:var(--accent-soft);padding:2px 10px;border-radius:99px}
 
-/* tool */
-.tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;padding-block:36px 40px;border-bottom:1px solid var(--line)}
-.tool .intro h2{font-size:clamp(28px,4.4vw,40px);margin-bottom:12px}
-.tool .intro p{color:var(--muted);max-width:34em;margin:0 0 20px}
-form.birth{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* start screen */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px 72px;align-items:center;padding-block:44px 36px;border-bottom:1px solid var(--line)}
+.hero h2{font-size:clamp(32px,4.2vw,54px);line-height:1.18;margin-bottom:14px}
+.hero-text{color:var(--muted);font-size:16px;max-width:32em;margin:0 0 24px}
+form.birth{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;max-width:600px}
 form.birth label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
-form.birth input,form.birth select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 10px;color:var(--ink);min-width:0}
-form.birth .full{grid-column:1/-1}
+form.birth input,form.birth select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:11px 12px;color:var(--ink);min-width:0;font-size:15px}
+form.birth .check{grid-column:2;margin-top:-4px}
+form.birth .go{align-self:end;padding:12px 18px;font-size:16px}
+.form-links{grid-column:1/-1;margin-left:-12px}
+.ring svg{width:100%;max-width:440px;display:block;margin:0 auto;overflow:visible}
+.ring text{font-family:var(--display);font-size:34px;font-weight:700;fill:var(--c);text-anchor:middle;dominant-baseline:central}
+.ring text.en{font-size:20px}
+.ring text.hint{font-family:var(--body);font-size:14px;font-weight:400;fill:var(--muted)}
+.arc{cursor:pointer;transition:transform .2s ease;transform-origin:220px 220px}
+.arc:hover,.arc:focus-visible{transform:scale(1.05)}
+.quick{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.quick h3{font-size:17px;margin-right:6px}
+[data-view="start"] .results,[data-view="result"] .hero{display:none}
+
+/* result screen */
+.results{padding-block:18px 40px;border-bottom:1px solid var(--line);scroll-margin-top:0}
+.rhead{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin-bottom:8px}
+.rbody{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:14px}
+.tabpane,.picks:not(:empty){background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.picks{padding:18px;min-width:0}
+.picks:empty{display:none}
+.more summary{cursor:pointer;font-size:14px;color:var(--accent);padding:6px 0}
+.more .bars{margin-block:12px}
 .btn{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font-weight:500;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
-.fine{font-size:12px;color:var(--muted);margin-top:10px}
+.fine{text-wrap:pretty;font-size:12px;color:var(--muted);margin-top:10px}
 
 .chart{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:20px;min-width:0}
 .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
@@ -133,23 +154,22 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
 
 @media (max-width:760px){
 
-  .tool,.place-body{grid-template-columns:minmax(0,1fr)}
+  .place-body{grid-template-columns:minmax(0,1fr)}
   .passport{grid-template-columns:1fr}
   nav.top{flex-basis:100%;order:3;gap:6px 22px}
   nav.top a{padding:8px 0}
 }
 @media (max-width:420px){
   .glyph{font-size:24px}
-  form.birth{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .lang{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--surface)}
 .lang button{border:0;background:transparent;padding:4px 12px;font-size:13px;cursor:pointer;color:var(--muted)}
 .lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 html[lang="en"] .brand h1{font-size:24px;letter-spacing:0}
-html[lang="en"] .tool .intro h2{font-size:clamp(26px,3.6vw,34px)}
-.demo-flag{justify-self:end;white-space:nowrap}
-.lang{justify-self:end;align-self:start}
+html[lang="en"] .hero h2{font-size:clamp(28px,3.6vw,46px)}
+.demo-flag{white-space:nowrap}
+@media (min-width:761px){.lang{order:9}.demo-flag{margin-left:auto}}
 html[lang="en"] .glyph i{letter-spacing:.02em}
 html[lang="en"] .bar{grid-template-columns:3.6em 1fr 2em}
 html[lang="en"] .bar b{font-size:14px}
@@ -157,22 +177,21 @@ html[lang="en"] .place-info dl{grid-template-columns:7em 1fr}
 html[lang="en"] .passport dl{grid-template-columns:7.5em 1fr}
 
 /* ---- oracle panel (tabs) ---- */
-.tool{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0;display:flex;flex-direction:column}
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;padding:0 8px}
 .tabs::-webkit-scrollbar{display:none}
 .tab{background:none;border:0;border-bottom:2px solid transparent;padding:12px 14px 10px;cursor:pointer;color:var(--muted);white-space:nowrap;font-family:var(--display);font-size:16px}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
 .tabpane{padding:22px;display:flex;flex-direction:column;gap:18px;min-width:0}
-.panel .chart{background:none;border:0;padding:0;border-radius:0}
+.tabpane .chart{background:none;border:0;padding:0;border-radius:0}
 .lead{font-family:var(--display);font-size:22px;line-height:1.35;margin:0}
-.lead .big{font-size:42px;display:block;line-height:1.1;color:var(--c)}
+.lead .big{font-size:42px;line-height:1.2;color:var(--c)}
+.lead .big::before{content:"\A";white-space:pre;font-size:0}   /* own line, with the (i) kept beside the word */
 .sub{color:var(--muted);margin:0}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .fact{background:var(--cb);border-radius:8px;padding:10px 12px}
 .fact small{display:block;font-size:11px;letter-spacing:.12em;color:var(--muted)}
 .fact b{font-family:var(--display);font-size:18px;color:var(--c)}
-.recs{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.recs{display:flex;flex-direction:column;gap:10px}
 .recs h4{margin:0;font-size:13px;letter-spacing:.12em;color:var(--muted);font-weight:500}
 .rec-list{display:flex;gap:10px;flex-wrap:wrap}
 .rec{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 12px 6px 6px;cursor:pointer;text-align:left}
@@ -210,14 +229,12 @@ html[lang="en"] .passport dl{grid-template-columns:7.5em 1fr}
 .star-badge{display:inline-block;font-family:var(--display);font-size:15px;padding:1px 10px;border-radius:4px;background:var(--cb);color:var(--c);margin-right:6px}
 .warn,.bad{color:var(--fire)} .good{color:var(--wood)}
 
-@media (max-width:760px){.tool{grid-template-columns:1fr}}
 @media (max-width:480px){.spread{gap:6px}.tabpane{padding:16px}}
 .tcard .tname{font-family:var(--display);font-size:14px;line-height:1.3}
-@media (max-width:760px){.demo-flag{grid-column:1/-1;justify-self:start;white-space:normal}}
 
 /* ---- v3: groups, extra readings ---- */
 .stack{display:flex;flex-direction:column;gap:16px;min-width:0}
-.groups{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px 0}
+.groups{display:flex;gap:6px;flex-wrap:wrap}
 .grp{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 12px;font-size:13px;cursor:pointer;color:var(--muted)}
 .grp[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 form.birth label.check{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
@@ -483,7 +500,7 @@ p>.info-wrap{margin-left:8px;vertical-align:middle}
 .row>.info-wrap,.tq>.info-wrap{align-self:center}
 
 /* 示範／你嘅資料、分頁列、觸控大細 */
-.who{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;margin:0;padding:12px 16px 0;font-size:13px;color:var(--muted)}
+.who{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;margin:0;font-size:14px;color:var(--muted)}
 .who b{font-weight:500;color:var(--ink);background:var(--line);border-radius:4px;padding:1px 8px}
 .who.demo b{background:var(--accent);color:var(--bg)}
 .linkbtn{background:none;border:0;color:var(--accent);text-decoration:underline;font-size:13px;cursor:pointer;padding:10px 12px}
@@ -491,7 +508,33 @@ p>.info-wrap{margin-left:8px;vertical-align:middle}
 .tabs[data-more="r"]{mask-image:linear-gradient(90deg,#000 calc(100% - 52px),transparent)}
 .tabs[data-more="l"]{mask-image:linear-gradient(270deg,#000 calc(100% - 52px),transparent)}
 .tabs[data-more="lr"]{mask-image:linear-gradient(90deg,transparent,#000 52px calc(100% - 52px),transparent)}
-@media (min-width:761px){.tabs{flex-wrap:wrap}}
 .info{width:24px;height:24px;position:relative}
 .info::after{content:"";position:absolute;inset:-11px}
 @media (max-width:760px),(pointer:coarse){.grp,.chip,.lang button{min-height:40px}}
+
+/* PC: category row, reading list, reading, crystals */
+@media (min-width:761px){
+  .grp{padding:7px 16px;font-size:14px}
+  .rbody{grid-template-columns:168px minmax(0,1fr);gap:20px 24px;margin-top:18px}
+  .tabs{flex-direction:column;border:0;padding:0;overflow:visible;position:sticky;top:16px;align-self:start;gap:2px}
+  .tab{text-align:left;white-space:normal;border:0;border-left:3px solid transparent;border-radius:0 6px 6px 0;padding:9px 12px}
+  .tab:hover{background:var(--accent-soft)}
+  .tab[aria-selected="true"]{background:var(--surface);border-left-color:var(--accent)}
+  .tabs[data-more]{mask-image:none}
+  .tabpane{padding:26px 28px}
+  .picks{grid-column:2}
+}
+@media (min-width:960px){
+  .rbody{grid-template-columns:clamp(132px,13vw,168px) minmax(0,1fr) clamp(232px,23vw,288px)}
+  .tabpane:has(+.picks:empty){grid-column:2/-1}
+  .picks{grid-column:auto;position:sticky;top:16px;align-self:start}
+  .picks .rec-list{flex-direction:column}
+  .picks .rec{padding:8px 14px 8px 8px;gap:14px;font-size:16px}
+  .picks .rec svg{width:76px;height:76px}
+  .picks .rec small{font-size:14px;margin-top:2px}
+  .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr);padding-block:28px 24px}.ring{display:none}}
+@media (max-width:760px){.lang{margin-left:auto}.brand{flex:1 1 200px}.demo-flag{order:4}.tabs{margin-inline:-16px;padding-inline:16px}}
+@media (max-width:520px){form.birth{grid-template-columns:minmax(0,1fr)}form.birth .check{grid-column:auto;margin:0}}
+.lr-wrap .ast-row{grid-template-columns:minmax(0,1fr) auto auto}
